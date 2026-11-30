@@ -15,7 +15,7 @@
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">
       <span></span><span></span><span></span>
     </button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
       <a href="index.html">Home</a>
       <a href="exhibitions.html" class="active">Exhibitions</a>
       <a href="artists.html">Artists</a>
@@ -45,7 +45,7 @@
         <button class="btn btn-secondary" type="button" id="calendarNext" aria-label="Next month">&rarr;</button>
       </div>
     </div>
-    <div class="calendar-grid" id="exhibitionCalendar" aria-label="Exhibition calendar"></div>
+    <div class="calendar-grid" id="exhibitionCalendar" role="grid" aria-label="Exhibition calendar"></div>
     <h2 class="section-title">All exhibitions</h2>
     <!-- DATA TABLE -->
     <div class="table-responsive">
@@ -73,5 +73,6 @@
   <script src="gallery-data.js"></script>
   <script src="script.js"></script>
   <script src="features.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>

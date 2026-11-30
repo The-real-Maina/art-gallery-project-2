@@ -15,7 +15,7 @@
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">
       <span></span><span></span><span></span>
     </button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
       <a href="index.html">Home</a>
       <a href="exhibitions.html">Exhibitions</a>
       <a href="artists.html" class="active">Artists</a>
@@ -52,6 +52,24 @@
           <option value="title-asc">Title A to Z</option>
           <option value="title-desc">Title Z to A</option>
           <option value="artist-asc">Artist A to Z</option>
+          <option value="price-asc">Price low to high</option>
+          <option value="price-desc">Price high to low</option>
+        </select>
+      </div>
+      <div class="toolbar-field">
+        <label for="minPrice">Minimum price (KES)</label>
+        <input type="number" id="minPrice" min="0" step="1" inputmode="numeric">
+      </div>
+      <div class="toolbar-field">
+        <label for="maxPrice">Maximum price (KES)</label>
+        <input type="number" id="maxPrice" min="0" step="1" inputmode="numeric">
+      </div>
+      <div class="toolbar-field">
+        <label for="availabilityFilter">Availability</label>
+        <select id="availabilityFilter">
+          <option value="all">All artworks</option>
+          <option value="available">Available</option>
+          <option value="unavailable">Unavailable</option>
         </select>
       </div>
     </div>
@@ -81,5 +99,6 @@
   <script src="gallery-data.js"></script>
   <script src="script.js"></script>
   <script src="features.js"></script>
+  <script src="auth.js"></script>
 </body>
 </html>

@@ -16,25 +16,52 @@ function readArtworkInquiries() {
   }
 }
 
+function readArtistSubmissions() {
+  try {
+    const submissions = JSON.parse(localStorage.getItem('artisanArtistSubmissions') || '[]');
+    return Array.isArray(submissions) ? submissions : [];
+  } catch (error) {
+    return [];
+  }
+}
+
 function renderAdminDashboard(account) {
   document.getElementById('accountGreeting').textContent = `Welcome, ${account.name}.`;
   const artworks = getGalleryArtworks();
   const exhibitions = getGalleryExhibitions();
+  const artists = getGalleryArtists();
   document.getElementById('adminArtworkCount').textContent = String(artworks.length);
   document.getElementById('adminExhibitionCount').textContent = String(exhibitions.length);
-  document.getElementById('adminArtistCount').textContent = String(ARTISTS.length);
+  document.getElementById('adminArtistCount').textContent = String(artists.length);
 
-  const artistOptions = ARTISTS.map(artist =>
+  const artistOptions = artists.map(artist =>
     `<option value="${escapeHtml(artist.key)}">${escapeHtml(artist.name)}</option>`
   ).join('');
   document.getElementById('newArtArtist').innerHTML = artistOptions;
   document.getElementById('newExhibitionArtist').innerHTML = artistOptions;
 
   renderAdminArtworks(artworks);
+  renderAdminSubmissions();
   renderAdminExhibitions(exhibitions);
   renderAdminBookings();
   renderAdminInquiries();
   bindAdminForms(account);
+}
+
+function renderAdminSubmissions() {
+  const submissions = readArtistSubmissions();
+  document.getElementById('adminSubmissionsEmpty').hidden = submissions.length > 0;
+  document.getElementById('adminSubmissions').innerHTML = submissions.map(submission => `
+    <tr>
+      <td>${escapeHtml(submission.title)}</td>
+      <td>${escapeHtml(submission.artist)}</td>
+      <td>${escapeHtml(submission.medium)}</td>
+      <td>${escapeHtml(new Date(submission.createdAt).toLocaleDateString())}</td>
+      <td>${escapeHtml(submission.status)}</td>
+      <td>${submission.status === 'Pending review' ? `
+        <button class="link-btn" type="button" data-review-submission="${escapeHtml(submission.id)}" data-decision="approve">Approve</button>
+        <button class="link-btn" type="button" data-review-submission="${escapeHtml(submission.id)}" data-decision="decline">Decline</button>` : '—'}</td>
+    </tr>`).join('');
 }
 
 function renderAdminArtworks(artworks) {
@@ -45,7 +72,7 @@ function renderAdminArtworks(artworks) {
       <form class="admin-edit-form" data-edit-artwork="${Number(art.id)}">
         <div class="form-row">
           <div class="form-group"><label>Title<input name="title" value="${escapeHtml(art.title)}" maxlength="100" required></label></div>
-          <div class="form-group"><label>Artist<select name="artistKey">${ARTISTS.map(artist => `<option value="${escapeHtml(artist.key)}" ${artist.key === art.artistKey ? 'selected' : ''}>${escapeHtml(artist.name)}</option>`).join('')}</select></label></div>
+          <div class="form-group"><label>Artist<select name="artistKey">${getGalleryArtists().map(artist => `<option value="${escapeHtml(artist.key)}" ${artist.key === art.artistKey ? 'selected' : ''}>${escapeHtml(artist.name)}</option>`).join('')}</select></label></div>
           <div class="form-group"><label>Medium<input name="medium" value="${escapeHtml(art.medium || '')}" maxlength="80" required></label></div>
           <div class="form-group"><label>Price (KES)<input name="price" type="number" min="0" step="1" value="${Number(art.price) || 0}" required></label></div>
         </div>
@@ -67,7 +94,7 @@ function renderAdminExhibitions(exhibitions) {
       <form class="admin-edit-form" data-edit-exhibition="${index}">
         <div class="form-row">
           <div class="form-group"><label>Title<input name="name" value="${escapeHtml(exhibition.name)}" maxlength="100" required></label></div>
-          <div class="form-group"><label>Artist<select name="artistKey">${ARTISTS.map(artist => `<option value="${escapeHtml(artist.key)}" ${artist.key === exhibition.artistKey ? 'selected' : ''}>${escapeHtml(artist.name)}</option>`).join('')}</select></label></div>
+          <div class="form-group"><label>Artist<select name="artistKey">${getGalleryArtists().map(artist => `<option value="${escapeHtml(artist.key)}" ${artist.key === exhibition.artistKey ? 'selected' : ''}>${escapeHtml(artist.name)}</option>`).join('')}</select></label></div>
           <div class="form-group"><label>Start date<input name="start" type="date" value="${escapeHtml(exhibition.start)}" required></label></div>
           <div class="form-group"><label>End date<input name="end" type="date" value="${escapeHtml(exhibition.end)}" required></label></div>
           <div class="form-group"><label>Location<input name="location" value="${escapeHtml(exhibition.location)}" maxlength="100" required></label></div>
@@ -259,6 +286,68 @@ function bindAdminForms() {
       inquiry.id === select.dataset.inquiryStatus ? { ...inquiry, status: select.value } : inquiry
     );
     localStorage.setItem('artisanArtworkInquiries', JSON.stringify(inquiries));
+  });
+
+  document.getElementById('adminSubmissions').addEventListener('click', event => {
+    const button = event.target.closest('[data-review-submission]');
+    if (!button) return;
+    const status = document.getElementById('adminSubmissionStatus');
+    const submissions = readArtistSubmissions();
+    const submission = submissions.find(item => item.id === button.dataset.reviewSubmission);
+    if (!submission || submission.status !== 'Pending review') return;
+
+    if (button.dataset.decision === 'decline') {
+      submission.status = 'Declined';
+      try {
+        localStorage.setItem('artisanArtistSubmissions', JSON.stringify(submissions));
+        refreshAdmin();
+        status.textContent = 'Submission declined.';
+      } catch (error) {
+        status.textContent = 'Could not save the review decision in this browser.';
+      }
+      return;
+    }
+
+    const artworks = getGalleryArtworks();
+    if (artworks.some(artwork => artwork.submissionId === submission.id)) {
+      status.textContent = 'This submission has already been published.';
+      return;
+    }
+
+    const artists = getGalleryArtists();
+    if (!artists.some(artist => artist.key === submission.artistKey)) {
+      artists.push({
+        key: submission.artistKey,
+        name: submission.artist,
+        location: 'Artisan Gallery',
+        medium: submission.medium,
+        bio: `${submission.artist} is an exhibiting artist at Artisan Gallery.`
+      });
+    }
+
+    artworks.push({
+      id: artworks.reduce((max, artwork) => Math.max(max, Number(artwork.id) || 0), 0) + 1,
+      submissionId: submission.id,
+      title: submission.title,
+      artistKey: submission.artistKey,
+      medium: submission.medium,
+      description: submission.description,
+      image: submission.image,
+      price: 0,
+      available: true,
+      featured: false
+    });
+    submission.status = 'Approved';
+
+    try {
+      saveGalleryArtists(artists);
+      saveGalleryArtworks(artworks);
+      localStorage.setItem('artisanArtistSubmissions', JSON.stringify(submissions));
+      refreshAdmin();
+      status.textContent = 'Submission approved and published in this browser’s catalog.';
+    } catch (error) {
+      status.textContent = 'Could not publish the submission in this browser.';
+    }
   });
 }
 

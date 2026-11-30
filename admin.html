@@ -12,7 +12,7 @@
   <header class="main-header">
     <a class="logo" href="index.html">ARTISAN<span>.</span></a>
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
       <a href="index.html">Home</a><a href="exhibitions.html">Exhibitions</a><a href="artists.html">Artists</a>
       <a href="admin.html" class="active">Gallery overview</a><a href="register.html">Create account</a>
     </nav>
@@ -29,6 +29,13 @@
       <article class="stat-card"><span>Exhibitions</span><strong id="adminExhibitionCount">0</strong><a href="exhibitions.html">View schedule</a></article>
       <article class="stat-card"><span>Local bookings</span><strong id="adminBookingCount">0</strong><a href="booking.html">Open booking form</a></article>
       <article class="stat-card"><span>Artists</span><strong id="adminArtistCount">0</strong><a href="artist.html">Artist workspace</a></article>
+    </section>
+    <section class="dashboard-section">
+      <div class="section-heading"><div><p class="eyebrow">ARTIST RELATIONS</p><h2>Review artist submissions</h2></div></div>
+      <p class="results-count">Approve a submission to publish it to the artwork catalog, or decline it.</p>
+      <div class="table-responsive"><table><thead><tr><th>Artwork</th><th>Artist</th><th>Medium</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody id="adminSubmissions"></tbody></table></div>
+      <p class="empty-state" id="adminSubmissionsEmpty" hidden>No artist submissions in this browser.</p>
+      <p class="form-status" id="adminSubmissionStatus" aria-live="polite"></p>
     </section>
     <section class="dashboard-section">
       <div class="section-heading"><div><p class="eyebrow">COLLECTION</p><h2>Manage artworks</h2></div></div>

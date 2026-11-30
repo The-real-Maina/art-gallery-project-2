@@ -122,6 +122,8 @@ function setupRegisterForm() {
         return;
       }
 
+      const alreadySignedIn = typeof getCurrentAccount === 'function' && getCurrentAccount();
+      const guestFavourites = !alreadySignedIn && typeof getFavs === 'function' ? getFavs() : [];
       const salt = randomHex(16);
       const user = {
         id: randomHex(16),
@@ -133,6 +135,7 @@ function setupRegisterForm() {
       };
       users.push(user);
       localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+      localStorage.setItem(`artisanFavourites:${user.id}`, JSON.stringify(guestFavourites));
 
       try {
         setCurrentAccount(user);

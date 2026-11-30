@@ -17,6 +17,9 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Artwork pricing, availability, and local inquiry tracking (no payment processing)
 - Artist profiles and searchable monthly exhibition calendar
 - Browser-local admin tools for artwork, exhibition, booking, and inquiry management
+- Artist-submission review and publishing workflow
+- Price and availability filters, booking-slot capacity, and account-specific favourites
+- Accessible keyboard navigation and a responsive collapsible menu
 
 ## Pages
 - `index.html`: Home and featured artworks
@@ -35,7 +38,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - `artist-profile.html`: Artist biography and artwork portfolio
 
 ## Accounts and dashboards
-This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings, favourites, drafts, and artwork inquiries are stored in the current browser only. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
+This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings, favourites, artist submissions, and artwork inquiries are stored in the current browser only. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
 
 ## Adding an artwork
 Open `data.js` and add an object to `ARTWORKS`. If the artist is new, add them to `ARTISTS` first. Every page updates automatically.

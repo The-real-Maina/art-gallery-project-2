@@ -135,6 +135,20 @@ function setupLightbox() {
     if (e.key === 'Escape') closeLightbox();
     if (e.key === 'ArrowLeft') stepLightbox(-1);
     if (e.key === 'ArrowRight') stepLightbox(1);
+    if (e.key === 'Tab') {
+      const focusable = Array.from(lightbox.querySelectorAll('button'))
+        .filter(button => button.getClientRects().length > 0);
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   });
 }
 
@@ -159,7 +173,9 @@ const SORTERS = {
   'title-desc': (a, b) => b.title.localeCompare(a.title),
   'artist-asc': (a, b) =>
     getArtistName(a.artistKey).localeCompare(getArtistName(b.artistKey)) ||
-    a.title.localeCompare(b.title)
+    a.title.localeCompare(b.title),
+  'price-asc': (a, b) => Number(a.price || 0) - Number(b.price || 0),
+  'price-desc': (a, b) => Number(b.price || 0) - Number(a.price || 0)
 };
 
 function setupArtistsPage() {
@@ -170,9 +186,12 @@ function setupArtistsPage() {
   const filterSelect = document.getElementById('artistFilter');
   const sortSelect = document.getElementById('artSort');
   const countText = document.getElementById('resultsCount');
+  const minPrice = document.getElementById('minPrice');
+  const maxPrice = document.getElementById('maxPrice');
+  const availability = document.getElementById('availabilityFilter');
 
   // Build the artist dropdown from data.js
-  ARTISTS.forEach(artist => {
+  getGalleryArtists().forEach(artist => {
     const option = document.createElement('option');
     option.value = artist.key;
     option.textContent = artist.name;
@@ -181,7 +200,7 @@ function setupArtistsPage() {
 
   const roster = document.getElementById('artistRoster');
   if (roster) {
-    roster.innerHTML = ARTISTS.map(artist => `
+    roster.innerHTML = getGalleryArtists().map(artist => `
       <article class="artist-roster-card">
         <p class="eyebrow">${escapeHtml(artist.location || 'ARTISAN GALLERY')}</p>
         <h2><a href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">${escapeHtml(artist.name)}</a></h2>
@@ -193,9 +212,15 @@ function setupArtistsPage() {
   function update() {
     const query = searchInput.value.trim().toLowerCase();
     const artistKey = filterSelect.value;
+    const min = minPrice.value === '' ? null : Number(minPrice.value);
+    const max = maxPrice.value === '' ? null : Number(maxPrice.value);
 
     currentList = getGalleryArtworks()
       .filter(art => artistKey === 'all' || art.artistKey === artistKey)
+      .filter(art => min === null || Number(art.price) >= min)
+      .filter(art => max === null || Number(art.price) <= max)
+      .filter(art => availability.value === 'all' ||
+        (availability.value === 'available' ? art.available !== false : art.available === false))
       .filter(art => {
         if (!query) return true;
         return `${art.title} ${getArtistName(art.artistKey)}`.toLowerCase().includes(query);
@@ -211,6 +236,9 @@ function setupArtistsPage() {
   searchInput.addEventListener('input', update);
   filterSelect.addEventListener('change', update);
   sortSelect.addEventListener('change', update);
+  minPrice.addEventListener('input', update);
+  maxPrice.addEventListener('input', update);
+  availability.addEventListener('change', update);
 
   bindGalleryClicks(container);
   update();
@@ -227,6 +255,19 @@ function setupNavToggle() {
   toggle.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
+  });
+
+  nav.addEventListener('click', event => {
+    if (!event.target.closest('a') || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !nav.classList.contains('open')) return;
+    nav.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.focus();
   });
 }
 
