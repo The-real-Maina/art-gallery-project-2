@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create an account | Artisan Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem("artisanTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="main-header">
+    <a class="logo" href="index.html">ARTISAN<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a>
+      <a href="exhibitions.html">Exhibitions</a>
+      <a href="artists.html">Artists</a>
+      <a href="booking.html">Book a Visit</a>
+      <a href="login.html">Sign in</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
+  </header>
+  <main class="container auth-layout" id="main" tabindex="-1">
+    <section class="auth-card">
+      <p class="eyebrow">JOIN OUR COMMUNITY</p>
+      <h1>Create an account</h1>
+      <p>Save favourite works and keep up with the gallery.</p>
+      <p class="prototype-notice" role="note">Demo accounts are saved in this browser only. Use a made-up password; there is no server, email verification, or secure account recovery.</p>
+      <form class="auth-form" id="registerForm">
+        <div class="form-group">
+          <label for="registerName">Full name</label>
+          <input id="registerName" name="name" type="text" autocomplete="name" required minlength="2" maxlength="100">
+        </div>
+        <div class="form-group">
+          <label for="registerEmail">Email address</label>
+          <input id="registerEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="form-group">
+          <label for="registerRole">I am joining as a</label>
+          <select id="registerRole" name="role" required>
+            <option value="customer">Gallery visitor</option>
+            <option value="artist">Artist</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="registerPassword">Create password</label>
+          <input id="registerPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+          <small>Use at least 8 characters.</small>
+        </div>
+        <button class="btn" type="submit">Create account</button>
+        <p class="form-status" id="registerStatus" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+    </section>
+  </main>
+  <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p></footer>
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in | Artisan Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem("artisanTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="main-header">
+    <a class="logo" href="index.html">ARTISAN<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a>
+      <a href="exhibitions.html">Exhibitions</a>
+      <a href="artists.html">Artists</a>
+      <a href="booking.html">Book a Visit</a>
+      <a href="login.html" class="active">Sign in</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
+  </header>
+  <main class="container auth-layout" id="main" tabindex="-1">
+    <section class="auth-card">
+      <p class="eyebrow">WELCOME BACK</p>
+      <h1>Sign in</h1>
+      <p>Access your gallery account.</p>
+      <p class="prototype-notice" role="note">Demo accounts are stored in this browser only. Do not reuse a real password; there is no server, account recovery, or real access control.</p>
+      <form class="auth-form" id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Email address</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" maxlength="254" required>
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        </div>
+        <button class="btn" type="submit">Sign in</button>
+        <p class="form-status" id="loginStatus" aria-live="polite"></p>
+      </form>
+      <p class="auth-switch">New to Artisan? <a href="register.html">Create an account</a></p>
+      <div class="preview-links">
+        <span>Gallery staff dashboard preview (not access-controlled)</span>
+        <a href="admin.html">Open admin preview</a>
+      </div>
+    </section>
+  </main>
+  <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p></footer>
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
