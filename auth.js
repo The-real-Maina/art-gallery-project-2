@@ -194,8 +194,21 @@ function setupLogout() {
   });
 }
 
+function setupAccountNavigation() {
+  const account = getCurrentAccount();
+  if (!account) return;
+
+  const signInLink = document.querySelector('.main-nav a[href="login.html"]');
+  if (!signInLink) return;
+
+  signInLink.href = ROLE_DASHBOARDS[account.role];
+  signInLink.textContent = 'My account';
+  signInLink.setAttribute('aria-label', 'Open your account dashboard');
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   setupRegisterForm();
   setupLoginForm();
+  setupAccountNavigation();
   setupLogout();
 });
