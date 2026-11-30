@@ -22,14 +22,26 @@
     <p class="eyebrow">GALLERY CURATOR</p>
     <h1>Exhibition planning</h1>
     <p id="accountGreeting"></p>
-    <p class="prototype-notice" role="note">Demo workspace: exhibition and artwork data are read-only and loaded from this browser’s project files. This role is not verified by a server.</p>
+    <p class="prototype-notice" role="note">Demo workspace: curate the public exhibition schedule stored in this browser. Changes are not shared across devices, and role access is not verified by a server.</p>
     <section class="stat-grid" aria-label="Curation overview">
       <article class="stat-card"><span>Artworks in collection</span><strong id="curatorArtworkCount">0</strong><a href="artists.html">Review collection</a></article>
       <article class="stat-card"><span>Scheduled exhibitions</span><strong id="curatorExhibitionCount">0</strong><a href="exhibitions.html">Public schedule</a></article>
     </section>
     <section class="dashboard-section">
-      <div class="section-heading"><div><p class="eyebrow">PROGRAMME</p><h2>Exhibition planning board</h2></div></div>
-      <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Artist</th><th>Dates</th><th>Location</th><th>Status</th></tr></thead><tbody id="curatorExhibitions"></tbody></table></div>
+      <div class="section-heading"><div><p class="eyebrow">PROGRAMME</p><h2>Plan an exhibition</h2></div></div>
+      <form id="curatorExhibitionForm" class="admin-form">
+        <div class="form-row">
+          <div class="form-group"><label for="curatorExhibitionName">Exhibition title</label><input id="curatorExhibitionName" required maxlength="100"></div>
+          <div class="form-group"><label for="curatorExhibitionArtist">Featured artist</label><select id="curatorExhibitionArtist" required></select></div>
+          <div class="form-group"><label for="curatorExhibitionStart">Start date</label><input id="curatorExhibitionStart" type="date" required></div>
+          <div class="form-group"><label for="curatorExhibitionEnd">End date</label><input id="curatorExhibitionEnd" type="date" required></div>
+          <div class="form-group"><label for="curatorExhibitionLocation">Gallery location</label><input id="curatorExhibitionLocation" required maxlength="100"></div>
+        </div>
+        <button type="submit" class="btn">Add to public schedule</button>
+        <p class="form-status" id="curatorStatus" aria-live="polite"></p>
+      </form>
+      <div id="curatorExhibitions" class="admin-record-list"></div>
+      <p class="empty-state" id="curatorExhibitionsEmpty" hidden>No exhibitions are scheduled yet.</p>
     </section>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>

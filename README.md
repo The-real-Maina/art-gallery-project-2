@@ -13,6 +13,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Mobile-friendly menu and responsive layout
 - About page with opening hours and links
 - Dashboards for customers, artists, administrators, curators, tour guides, art collectors, and booking officers
+- Role-specific workflows: visitors manage bookings and favourites; artists submit works; curators manage exhibitions; guides schedule tours; collectors track enquiries; booking officers check in or cancel visitors
 - Browser-local account registration and sign-in for demo roles
 - Artwork pricing, availability, and local inquiry tracking (no payment processing)
 - Artist profiles and searchable monthly exhibition calendar
@@ -28,17 +29,17 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - `booking.html`: Booking form
 - `about.html`: About the gallery
 - `login.html` and `register.html`: Browser-local account flow
-- `customer.html`: Customer bookings and saved-artwork overview
-- `artist.html`: Artist submission workspace
-- `admin.html`: Gallery administration overview
-- `curator.html`: Exhibition planning workspace
-- `tour-guide.html`: Exhibition guide schedule
-- `collector.html`: Saved-artwork shortlist
-- `booking-officer.html`: Local booking desk
+- `customer.html`: Customer bookings, cancellations, and saved-artwork overview
+- `artist.html`: Submit artwork for review and track decisions
+- `admin.html`: Manage artworks, exhibitions, enquiries, bookings, and artist submissions
+- `curator.html`: Create, edit, and remove exhibitions
+- `tour-guide.html`: Plan and cancel guided tours for scheduled exhibitions
+- `collector.html`: Saved-artwork shortlist and enquiry tracking
+- `booking-officer.html`: Review bookings, check visitors in, and cancel reservations
 - `artist-profile.html`: Artist biography and artwork portfolio
 
 ## Accounts and dashboards
-This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings, favourites, artist submissions, and artwork inquiries are stored in the current browser only. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
+This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings and their check-in/cancellation status, guided tours, favourites, artist submissions, and artwork inquiries are stored in the current browser only. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
 
 ## Adding an artwork
 Open `data.js` and add an object to `ARTWORKS`. If the artist is new, add them to `ARTISTS` first. Every page updates automatically.

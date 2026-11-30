@@ -22,14 +22,31 @@
     <p class="eyebrow">TOUR GUIDE</p>
     <h1>Gallery tour schedule</h1>
     <p id="accountGreeting"></p>
-    <p class="prototype-notice" role="note">Demo workspace: this page shows exhibition dates, not assigned tours or guest records. Role access is not verified by a server.</p>
+    <p class="prototype-notice" role="note">Demo workspace: schedule and manage your guided tours against current exhibitions. Tour plans are stored in this browser only.</p>
     <section class="stat-grid" aria-label="Tour overview">
       <article class="stat-card"><span>Current and upcoming shows</span><strong id="guideShowCount">0</strong><a href="exhibitions.html">Full exhibition schedule</a></article>
-      <article class="stat-card"><span>Tour planning</span><strong>Ready</strong><a href="booking.html">Visit planning page</a></article>
+      <article class="stat-card"><span>Your upcoming tours</span><strong id="guideTourCount">0</strong><a href="#guidedTours">Manage tours</a></article>
     </section>
     <section class="dashboard-section">
       <div class="section-heading"><div><p class="eyebrow">GALLERY FLOOR</p><h2>Shows to introduce</h2></div></div>
       <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Artist</th><th>Dates</th><th>Location</th><th>Status</th></tr></thead><tbody id="guideExhibitions"></tbody></table></div>
+    </section>
+    <section class="dashboard-section" id="guidedTours">
+      <div class="section-heading"><div><p class="eyebrow">GUIDED VISITS</p><h2>Schedule a tour</h2></div></div>
+      <form id="guidedTourForm" class="admin-form">
+        <div class="form-row">
+          <div class="form-group"><label for="tourExhibition">Exhibition</label><select id="tourExhibition" required></select></div>
+          <div class="form-group"><label for="tourDate">Date</label><input id="tourDate" type="date" required></div>
+          <div class="form-group"><label for="tourTime">Start time</label><input id="tourTime" type="time" required></div>
+          <div class="form-group"><label for="tourDuration">Duration</label><select id="tourDuration"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60" selected>1 hour</option><option value="90">90 minutes</option></select></div>
+          <div class="form-group"><label for="tourCapacity">Visitor capacity</label><input id="tourCapacity" type="number" min="1" max="10" value="10" required></div>
+          <div class="form-group"><label for="tourMeetingPoint">Meeting point</label><input id="tourMeetingPoint" maxlength="100" required placeholder="Main entrance"></div>
+        </div>
+        <button type="submit" class="btn">Schedule tour</button>
+        <p class="form-status" id="tourStatus" aria-live="polite"></p>
+      </form>
+      <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Date</th><th>Time</th><th>Duration</th><th>Meeting point</th><th>Capacity</th><th>Status</th><th>Action</th></tr></thead><tbody id="guideTours"></tbody></table></div>
+      <p class="empty-state" id="guideToursEmpty" hidden>You have no tours scheduled. Choose an exhibition above to add one.</p>
     </section>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>

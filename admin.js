@@ -109,17 +109,25 @@ function renderAdminBookings() {
   const bookings = readLocalBookings().sort((a, b) =>
     `${a.date || ''}${a.time || ''}`.localeCompare(`${b.date || ''}${b.time || ''}`)
   );
-  document.getElementById('adminBookingCount').textContent = String(bookings.length);
+  document.getElementById('adminBookingCount').textContent =
+    String(bookings.filter(booking => booking.status !== 'Cancelled').length);
   document.getElementById('adminBookingsEmpty').hidden = bookings.length > 0;
-  document.getElementById('adminBookings').innerHTML = bookings.map(booking => `
-    <tr>
-      <td>${escapeHtml(booking.name || 'Visitor')}</td>
-      <td>${escapeHtml(booking.date || '—')}</td>
-      <td>${escapeHtml(booking.time || '—')}</td>
-      <td>${Number(booking.visitors) || 0}</td>
-      <td>${escapeHtml(booking.ref || '—')}</td>
-      <td><button class="link-btn" type="button" data-delete-booking="${escapeHtml(booking.ref || '')}">Cancel booking</button></td>
-    </tr>`).join('');
+  document.getElementById('adminBookings').innerHTML = bookings.map(booking => {
+    const status = booking.status || 'Confirmed';
+    const action = status === 'Cancelled'
+      ? '—'
+      : `<button class="link-btn" type="button" data-delete-booking="${escapeHtml(booking.ref || '')}">Cancel booking</button>`;
+    return `
+      <tr>
+        <td>${escapeHtml(booking.name || 'Visitor')}</td>
+        <td>${escapeHtml(booking.date || '—')}</td>
+        <td>${escapeHtml(booking.time || '—')}</td>
+        <td>${Number(booking.visitors) || 0}</td>
+        <td>${escapeHtml(booking.ref || '—')}</td>
+        <td>${escapeHtml(status)}</td>
+        <td>${action}</td>
+      </tr>`;
+  }).join('');
 }
 
 function renderAdminInquiries() {
@@ -272,11 +280,22 @@ function bindAdminForms() {
 
   document.getElementById('adminBookings').addEventListener('click', event => {
     const button = event.target.closest('[data-delete-booking]');
-    if (!button || !window.confirm('Cancel this booking?')) return;
+    if (!button) return;
     const ref = button.dataset.deleteBooking;
-    const bookings = readLocalBookings().filter(booking => booking.ref !== ref);
-    localStorage.setItem('artisanBookings', JSON.stringify(bookings));
+    const bookings = readLocalBookings();
+    const booking = bookings.find(item => item.ref === ref);
+    if (!booking || booking.status === 'Cancelled' ||
+        !window.confirm('Cancel this booking?')) return;
+    booking.status = 'Cancelled';
+    try {
+      localStorage.setItem('artisanBookings', JSON.stringify(bookings));
+    } catch (error) {
+      document.getElementById('adminBookingStatus').textContent =
+        'Could not cancel the booking in this browser.';
+      return;
+    }
     renderAdminBookings();
+    document.getElementById('adminBookingStatus').textContent = 'Booking cancelled.';
   });
 
   document.getElementById('adminInquiries').addEventListener('change', event => {
