@@ -25,11 +25,17 @@
     <p class="prototype-notice" role="note">Demo collector space: saved artworks are stored in this browser. Purchases, valuations, and ownership records are not available.</p>
     <section class="stat-grid" aria-label="Collector overview">
       <article class="stat-card"><span>Saved artworks</span><strong id="collectorFavouriteCount">0</strong><a href="favourites.html">Open favourites</a></article>
-      <article class="stat-card"><span>Browse</span><strong>ART</strong><a href="artists.html">Explore all artworks</a></article>
+      <article class="stat-card"><span>Artwork enquiries</span><strong id="collectorInquiryCount">0</strong><a href="#collectorEnquiries">Track enquiries</a></article>
     </section>
     <section class="dashboard-section">
       <div class="section-heading"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>Saved works</h2></div></div>
       <div class="grid-layout" id="collectorFavourites"></div>
+    </section>
+    <section class="dashboard-section" id="collectorEnquiries">
+      <div class="section-heading"><div><p class="eyebrow">COLLECTOR SERVICES</p><h2>Your artwork enquiries</h2></div><a class="text-link" href="artists.html">Explore the collection</a></div>
+      <p>Open a saved artwork and choose “Ask about this artwork” to contact the gallery. Enquiries in this demo are only saved on this browser.</p>
+      <div class="table-responsive"><table><thead><tr><th>Artwork</th><th>Your message</th><th>Submitted</th><th>Status</th><th>Next step</th></tr></thead><tbody id="collectorInquiries"></tbody></table></div>
+      <p class="empty-state" id="collectorInquiriesEmpty" hidden>No artwork enquiries yet. Browse a work and use its enquiry form to register your interest.</p>
     </section>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>

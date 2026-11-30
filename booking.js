@@ -67,7 +67,8 @@ function slotsFor(dateStr) {
 
 function visitorsBookedForSlot(dateStr, time) {
   return loadBookings()
-    .filter(booking => booking.date === dateStr && booking.time === time)
+    .filter(booking => booking.status !== 'Cancelled' &&
+      booking.date === dateStr && booking.time === time)
     .reduce((total, booking) => total + (Number(booking.visitors) || 0), 0);
 }
 
@@ -195,14 +196,21 @@ function renderBookings() {
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   section.hidden = bookings.length === 0;
-  list.innerHTML = bookings.map(b => `
+  list.innerHTML = bookings.map(booking => {
+    const status = booking.status || 'Confirmed';
+    const cancelAction = canCancelBooking(booking)
+      ? `<button type="button" class="link-btn" data-ref="${escapeHtml(booking.ref)}">Cancel</button>`
+      : '';
+    return `
     <li class="booking-item">
       <div>
-        <strong>${escapeHtml(formatDate(b.date))} at ${escapeHtml(b.time)}</strong>
-        <span>${b.visitors} visitor${b.visitors === 1 ? '' : 's'}, ${escapeHtml(b.type)}. Ref ${escapeHtml(b.ref)}</span>
+        <strong>${escapeHtml(formatDate(booking.date))} at ${escapeHtml(booking.time)}</strong>
+        <span>${booking.visitors} visitor${booking.visitors === 1 ? '' : 's'}, ${escapeHtml(booking.type)}. Ref ${escapeHtml(booking.ref)}</span>
+        <span>Status: ${escapeHtml(status)}</span>
       </div>
-      <button type="button" class="link-btn" data-ref="${escapeHtml(b.ref)}">Cancel</button>
-    </li>`).join('');
+      ${cancelAction}
+    </li>`;
+  }).join('');
 }
 
 // ---------- setup ----------
@@ -247,7 +255,11 @@ function setupBooking() {
     if (Object.keys(errors).length > 0) return;
 
     const booking = Object.assign(
-      { ref: makeReference(), ...(account ? { accountId: account.id } : {}) },
+      {
+        ref: makeReference(),
+        status: 'Confirmed',
+        ...(account ? { accountId: account.id } : {})
+      },
       data
     );
     const all = loadBookings();
@@ -268,7 +280,10 @@ function setupBooking() {
     const btn = e.target.closest('button[data-ref]');
     if (!btn) return;
     if (!window.confirm('Cancel this visit reservation?')) return;
-    const updatedBookings = loadBookings().filter(b => b.ref !== btn.dataset.ref);
+    const updatedBookings = loadBookings();
+    const booking = updatedBookings.find(item => item.ref === btn.dataset.ref);
+    if (!booking || !canCancelBooking(booking)) return;
+    booking.status = 'Cancelled';
     if (!saveBookings(updatedBookings)) {
       document.getElementById('bookingStatus').textContent = 'Could not cancel this booking in the browser.';
       return;

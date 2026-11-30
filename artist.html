@@ -29,12 +29,12 @@
         <p class="eyebrow">NEW SUBMISSION</p>
         <h2>Propose an artwork</h2>
         <form id="submissionForm" class="auth-form">
-          <div class="form-group"><label for="artistName">Artist name</label><input id="artistName" name="artist" required minlength="2"></div>
+          <div class="form-group"><label for="artistName">Artist name</label><input id="artistName" name="artist" required minlength="2" readonly></div>
           <div class="form-group"><label for="artTitle">Artwork title</label><input id="artTitle" name="title" required maxlength="100"></div>
           <div class="form-group"><label for="artMedium">Medium</label><input id="artMedium" name="medium" placeholder="Oil on canvas" required maxlength="80"></div>
           <div class="form-group"><label for="artImage">Artwork image URL (HTTPS)</label><input id="artImage" name="image" type="url" placeholder="https://example.com/my-artwork.jpg" required></div>
           <div class="form-group"><label for="artDescription">About this work</label><textarea id="artDescription" name="description" rows="4" maxlength="500" required></textarea></div>
-          <button type="submit" class="btn">Save draft</button>
+          <button type="submit" class="btn">Submit for review</button>
           <p class="form-status" id="submissionStatus" aria-live="polite"></p>
         </form>
       </section>
@@ -43,7 +43,7 @@
         <h2>Your submissions</h2>
         <p>Track each work while it awaits review or publication.</p>
         <ul class="submission-list" id="submissionList"></ul>
-        <p class="empty-state" id="submissionsEmpty">No drafts saved yet.</p>
+        <p class="empty-state" id="submissionsEmpty">No artwork submissions yet.</p>
       </section>
     </div>
   </main>

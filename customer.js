@@ -17,7 +17,8 @@ function renderCustomerDashboard(account) {
     .sort((a, b) => `${a.date || ''}${a.time || ''}`.localeCompare(`${b.date || ''}${b.time || ''}`));
   const favouriteContainer = document.getElementById('customerFavourites');
   document.getElementById('customerFavCount').textContent = String(favouriteWorks.length);
-  document.getElementById('customerBookingCount').textContent = String(bookings.length);
+  document.getElementById('customerBookingCount').textContent =
+    String(bookings.filter(booking => booking.status !== 'Cancelled').length);
 
   if (favouriteWorks.length) {
     renderGallery(favouriteContainer, favouriteWorks);
@@ -36,10 +37,38 @@ function renderCustomerDashboard(account) {
       <td>${Number(booking.visitors) || 0}</td>
       <td>${escapeHtml(booking.type || 'General visit')}</td>
       <td>${escapeHtml(booking.ref || '—')}</td>
+      <td>${escapeHtml(booking.status || 'Confirmed')}</td>
+      <td>${canCancelBooking(booking)
+        ? `<button type="button" class="link-btn" data-cancel-customer-booking="${escapeHtml(booking.ref || '')}">Cancel</button>`
+        : '—'}</td>
     </tr>`).join('');
 }
 
 document.addEventListener('DOMContentLoaded', () => {
   const account = requireAccountRole('customer');
-  if (account) renderCustomerDashboard(account);
+  if (!account) return;
+  const bookings = document.getElementById('customerBookings');
+  bookings.addEventListener('click', event => {
+    const button = event.target.closest('[data-cancel-customer-booking]');
+    if (!button) return;
+    const status = document.getElementById('customerBookingStatus');
+    const allBookings = safeReadList('artisanBookings');
+    const booking = allBookings.find(item =>
+      item.ref === button.dataset.cancelCustomerBooking &&
+      (item.accountId === account.id ||
+        String(item.email || '').toLowerCase() === account.email)
+    );
+    if (!booking || !canCancelBooking(booking)) return;
+    if (!window.confirm(`Cancel your visit on ${booking.date} at ${booking.time}?`)) return;
+    booking.status = 'Cancelled';
+    try {
+      localStorage.setItem('artisanBookings', JSON.stringify(allBookings));
+    } catch (error) {
+      status.textContent = 'Could not cancel this booking in the browser.';
+      return;
+    }
+    renderCustomerDashboard(account);
+    status.textContent = 'Booking cancelled. Its visitor spaces are available again.';
+  });
+  renderCustomerDashboard(account);
 });

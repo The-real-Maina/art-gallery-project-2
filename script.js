@@ -19,6 +19,12 @@ function todayString() {
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
+function canCancelBooking(booking) {
+  const visitTime = new Date(`${booking.date}T${booking.time || '00:00'}`);
+  return booking.status !== 'Cancelled' && booking.status !== 'Checked in' &&
+    Number.isFinite(visitTime.getTime()) && visitTime > new Date();
+}
+
 // ============================================================
 // 1. RENDER ARTWORK CARDS FROM data.js
 // ============================================================

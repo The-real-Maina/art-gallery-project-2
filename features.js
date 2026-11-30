@@ -302,6 +302,7 @@ function setupArtworkInquiry(art) {
       id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
       artworkId: art.id,
       artworkTitle: art.title,
+      accountId: account ? account.id : null,
       name: document.getElementById('inquiryName').value.trim(),
       email: document.getElementById('inquiryEmail').value.trim(),
       message: document.getElementById('inquiryMessage').value.trim(),
