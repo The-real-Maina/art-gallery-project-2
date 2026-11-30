@@ -161,7 +161,11 @@ function showConfirmation(b) {
 function renderBookings() {
   const section = document.getElementById('myBookingsSection');
   const list = document.getElementById('bookingList');
+  const account = getCurrentAccount();
   const bookings = loadBookings()
+    .filter(booking => account
+      ? booking.accountId === account.id || String(booking.email || '').toLowerCase() === account.email
+      : !booking.accountId)
     .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
 
   section.hidden = bookings.length === 0;
@@ -182,7 +186,12 @@ function setupBooking() {
 
   const dateInput = document.getElementById('bDate');
   const visitorsInput = document.getElementById('bVisitors');
+  const account = getCurrentAccount();
   dateInput.min = todayString();
+  if (account) {
+    document.getElementById('bName').value = account.name;
+    document.getElementById('bEmail').value = account.email;
+  }
 
   dateInput.addEventListener('change', buildTimeOptions);
 
@@ -211,7 +220,10 @@ function setupBooking() {
     showErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    const booking = Object.assign({ ref: makeReference() }, data);
+    const booking = Object.assign(
+      { ref: makeReference(), ...(account ? { accountId: account.id } : {}) },
+      data
+    );
     const all = loadBookings();
     all.push(booking);
     saveBookings(all);

@@ -1,0 +1,180 @@
+const AUTH_USERS_KEY = 'artisanUsers';
+const AUTH_SESSION_KEY = 'artisanSession';
+const PASSWORD_ITERATIONS = 120000;
+
+function readAuthUsers() {
+  const saved = localStorage.getItem(AUTH_USERS_KEY);
+  if (!saved) return [];
+
+  let users;
+  try {
+    users = JSON.parse(saved);
+  } catch (error) {
+    throw new Error('Saved account data could not be read. Clear this site’s local storage and try again.');
+  }
+
+  if (!Array.isArray(users)) {
+    throw new Error('Saved account data is invalid. Clear this site’s local storage and try again.');
+  }
+  return users;
+}
+
+function randomHex(byteCount) {
+  const bytes = crypto.getRandomValues(new Uint8Array(byteCount));
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+function toBase64(bytes) {
+  return btoa(String.fromCharCode.apply(null, Array.from(bytes)));
+}
+
+async function hashPassword(password, salt) {
+  if (!crypto.subtle) {
+    throw new Error('Password hashing is unavailable in this browser. Open the site through HTTPS or localhost.');
+  }
+
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    hash: 'SHA-256',
+    salt: Uint8Array.from(salt.match(/.{2}/g), byte => parseInt(byte, 16)),
+    iterations: PASSWORD_ITERATIONS
+  }, key, 256);
+  return toBase64(new Uint8Array(bits));
+}
+
+function setCurrentAccount(user) {
+  const account = { id: user.id, name: user.name, email: user.email, role: user.role };
+  localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(account));
+  return account;
+}
+
+function getCurrentAccount() {
+  try {
+    const account = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
+    if (!account || !['customer', 'artist'].includes(account.role)) return null;
+    return account;
+  } catch (error) {
+    return null;
+  }
+}
+
+function requireAccountRole(role) {
+  const account = getCurrentAccount();
+  if (account && account.role === role) return account;
+  window.location.replace('login.html');
+  return null;
+}
+
+function showAuthError(status, error) {
+  status.textContent = error instanceof Error
+    ? error.message
+    : 'Something went wrong. Please try again.';
+}
+
+function setupRegisterForm() {
+  const form = document.getElementById('registerForm');
+  if (!form) return;
+
+  const status = document.getElementById('registerStatus');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    status.textContent = '';
+
+    const name = document.getElementById('registerName').value.trim();
+    const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+    const role = document.getElementById('registerRole').value;
+    const password = document.getElementById('registerPassword').value;
+
+    if (!['customer', 'artist'].includes(role)) {
+      status.textContent = 'Choose a customer or artist account.';
+      return;
+    }
+
+    try {
+      const users = readAuthUsers();
+      if (users.some(user => user.email === email)) {
+        status.textContent = 'An account with this email already exists. Sign in instead.';
+        return;
+      }
+
+      const salt = randomHex(16);
+      const user = {
+        id: randomHex(16),
+        name,
+        email,
+        role,
+        salt,
+        passwordHash: await hashPassword(password, salt)
+      };
+      users.push(user);
+      localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users));
+
+      try {
+        setCurrentAccount(user);
+      } catch (error) {
+        status.textContent = 'Your account was created, but this browser could not start a session. Please sign in.';
+        return;
+      }
+
+      window.location.href = role === 'artist' ? 'artist.html' : 'customer.html';
+    } catch (error) {
+      showAuthError(status, error);
+    }
+  });
+}
+
+function setupLoginForm() {
+  const form = document.getElementById('loginForm');
+  if (!form) return;
+
+  const status = document.getElementById('loginStatus');
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    status.textContent = '';
+
+    const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+
+    try {
+      const user = readAuthUsers().find(account => account.email === email);
+      if (!user || !user.salt || !user.passwordHash) {
+        status.textContent = 'Email or password does not match an account. You can register for a new account.';
+        return;
+      }
+
+      const candidate = await hashPassword(password, user.salt);
+      if (candidate !== user.passwordHash) {
+        status.textContent = 'Email or password does not match an account. You can register for a new account.';
+        return;
+      }
+
+      setCurrentAccount(user);
+      window.location.href = user.role === 'artist' ? 'artist.html' : 'customer.html';
+    } catch (error) {
+      showAuthError(status, error);
+    }
+  });
+}
+
+function setupLogout() {
+  const button = document.getElementById('logoutButton');
+  if (!button) return;
+
+  button.addEventListener('click', () => {
+    localStorage.removeItem(AUTH_SESSION_KEY);
+    window.location.href = 'login.html';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  setupRegisterForm();
+  setupLoginForm();
+  setupLogout();
+});
