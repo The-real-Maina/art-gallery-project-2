@@ -18,7 +18,17 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1" data-role-page="booking-officer">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1" data-role-page="booking-officer">
+    <aside class="workspace-sidebar" aria-label="Booking officer workspace">
+      <p class="eyebrow">BOOKING DESK</p>
+      <nav aria-label="Booking officer workspace sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#bookingManagementSection">Manage bookings</a>
+        <a href="booking.html">Public booking form</a>
+        <a href="exhibitions.html">Exhibition schedule</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">BOOKING OFFICER</p>
     <h1>Visitor booking desk</h1>
     <p id="accountGreeting"></p>
@@ -26,12 +36,13 @@
     <section class="stat-grid" aria-label="Booking overview">
       <article class="stat-card"><span>Bookings on this device</span><strong id="officerBookingCount">0</strong><a href="booking.html">Open booking form</a></article>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="bookingManagementSection">
       <div class="section-heading"><div><p class="eyebrow">VISITOR SERVICES</p><h2>Local booking list</h2></div></div>
       <div class="table-responsive"><table><thead><tr><th>Visitor</th><th>Email</th><th>Date</th><th>Time</th><th>Visitors</th><th>Visit type</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="officerBookings"></tbody></table></div>
       <p class="empty-state" id="officerBookingsEmpty" hidden>No bookings are saved on this device.</p>
       <p class="form-status" id="officerBookingStatus" aria-live="polite"></p>
     </section>
+    </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>
   <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>

@@ -21,6 +21,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Artist-submission review and publishing workflow
 - Price and availability filters, booking-slot capacity, and account-specific favourites
 - Accessible keyboard navigation and a responsive collapsible menu
+- Contextual sidebars for role workspaces and collection filters, with a mobile-friendly stacked layout
 
 ## Pages
 - `index.html`: Home and featured artworks

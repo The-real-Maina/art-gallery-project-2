@@ -18,7 +18,18 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1" data-role-page="curator">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1" data-role-page="curator">
+    <aside class="workspace-sidebar" aria-label="Curator workspace">
+      <p class="eyebrow">CURATOR MENU</p>
+      <nav aria-label="Curator workspace sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#curatorPlanningSection">Plan exhibitions</a>
+        <a href="#curatorExhibitions">Current schedule</a>
+        <a href="artists.html">Review collection</a>
+        <a href="exhibitions.html">Public schedule</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">GALLERY CURATOR</p>
     <h1>Exhibition planning</h1>
     <p id="accountGreeting"></p>
@@ -27,7 +38,7 @@
       <article class="stat-card"><span>Artworks in collection</span><strong id="curatorArtworkCount">0</strong><a href="artists.html">Review collection</a></article>
       <article class="stat-card"><span>Scheduled exhibitions</span><strong id="curatorExhibitionCount">0</strong><a href="exhibitions.html">Public schedule</a></article>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="curatorPlanningSection">
       <div class="section-heading"><div><p class="eyebrow">PROGRAMME</p><h2>Plan an exhibition</h2></div></div>
       <form id="curatorExhibitionForm" class="admin-form">
         <div class="form-row">
@@ -43,6 +54,7 @@
       <div id="curatorExhibitions" class="admin-record-list"></div>
       <p class="empty-state" id="curatorExhibitionsEmpty" hidden>No exhibitions are scheduled yet.</p>
     </section>
+    </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>
   <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>
