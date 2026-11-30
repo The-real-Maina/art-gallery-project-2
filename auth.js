@@ -21,11 +21,12 @@ const ROLE_DASHBOARDS = {
 };
 const ROLE_PERMISSIONS = {
   customer: ['dashboard:customer', 'bookings:cancel-own', 'artworks:favourite'],
-  artist: ['dashboard:artist', 'submissions:create', 'artworks:favourite'],
+  artist: ['dashboard:artist', 'submissions:create', 'submissions:view-own', 'artworks:favourite'],
   administrator: [
     'dashboard:administrator',
     'artwork:manage',
     'exhibitions:manage',
+    'bookings:view-all',
     'bookings:manage',
     'inquiries:manage',
     'submissions:review'
@@ -33,7 +34,12 @@ const ROLE_PERMISSIONS = {
   curator: ['dashboard:curator', 'exhibitions:manage'],
   'tour-guide': ['dashboard:tour-guide', 'tours:manage'],
   collector: ['dashboard:collector', 'artworks:favourite', 'inquiries:view-own'],
-  'booking-officer': ['dashboard:booking-officer', 'bookings:check-in', 'bookings:cancel']
+  'booking-officer': [
+    'dashboard:booking-officer',
+    'bookings:view-all',
+    'bookings:check-in',
+    'bookings:cancel'
+  ]
 };
 
 function readAuthUsers() {
@@ -231,9 +237,16 @@ function setupAccountNavigation() {
   signInLink.setAttribute('aria-label', 'Open your account dashboard');
 }
 
+function setupRoleSidebar() {
+  document.querySelectorAll('.workspace-sidebar [data-permission]').forEach(link => {
+    if (!hasPermission(link.dataset.permission)) link.remove();
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   setupRegisterForm();
   setupLoginForm();
   setupAccountNavigation();
+  setupRoleSidebar();
   setupLogout();
 });
