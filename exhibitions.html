@@ -30,7 +30,23 @@
   <main class="container" id="main" tabindex="-1">
     <h1>Exhibition Schedule</h1>
     <p>See what is happening at the gallery this season.</p>
-    
+    <div class="gallery-toolbar exhibition-toolbar">
+      <div class="toolbar-field toolbar-search">
+        <label for="exhibitionSearch">Search exhibitions</label>
+        <input type="search" id="exhibitionSearch" placeholder="Search title, artist, or location">
+      </div>
+      <div class="toolbar-field">
+        <label for="calendarMonth">Calendar month</label>
+        <input type="month" id="calendarMonth">
+      </div>
+      <div class="calendar-nav" aria-label="Calendar navigation">
+        <button class="btn btn-secondary" type="button" id="calendarPrevious" aria-label="Previous month">&larr;</button>
+        <span id="calendarMonthLabel" aria-live="polite"></span>
+        <button class="btn btn-secondary" type="button" id="calendarNext" aria-label="Next month">&rarr;</button>
+      </div>
+    </div>
+    <div class="calendar-grid" id="exhibitionCalendar" aria-label="Exhibition calendar"></div>
+    <h2 class="section-title">All exhibitions</h2>
     <!-- DATA TABLE -->
     <div class="table-responsive">
       <table>
@@ -54,6 +70,7 @@
   </footer>
 
   <script src="data.js"></script>
+  <script src="gallery-data.js"></script>
   <script src="script.js"></script>
   <script src="features.js"></script>
 </body>

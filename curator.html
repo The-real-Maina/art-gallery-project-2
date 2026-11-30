@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Curator dashboard | Artisan Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem("artisanTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="main-header">
+    <a class="logo" href="index.html">ARTISAN<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a><a href="artists.html">Collection</a><a href="exhibitions.html">Public schedule</a><a href="curator.html" class="active">Curator workspace</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
+    <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
+  </header>
+  <main class="container dashboard" id="main" tabindex="-1" data-role-page="curator">
+    <p class="eyebrow">GALLERY CURATOR</p>
+    <h1>Exhibition planning</h1>
+    <p id="accountGreeting"></p>
+    <p class="prototype-notice" role="note">Demo workspace: exhibition and artwork data are read-only and loaded from this browser’s project files. This role is not verified by a server.</p>
+    <section class="stat-grid" aria-label="Curation overview">
+      <article class="stat-card"><span>Artworks in collection</span><strong id="curatorArtworkCount">0</strong><a href="artists.html">Review collection</a></article>
+      <article class="stat-card"><span>Scheduled exhibitions</span><strong id="curatorExhibitionCount">0</strong><a href="exhibitions.html">Public schedule</a></article>
+    </section>
+    <section class="dashboard-section">
+      <div class="section-heading"><div><p class="eyebrow">PROGRAMME</p><h2>Exhibition planning board</h2></div></div>
+      <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Artist</th><th>Dates</th><th>Location</th><th>Status</th></tr></thead><tbody id="curatorExhibitions"></tbody></table></div>
+    </section>
+  </main>
+  <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p></footer>
+  <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Art collector dashboard | Artisan Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem("artisanTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="main-header">
+    <a class="logo" href="index.html">ARTISAN<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a><a href="artists.html">Collection</a><a href="exhibitions.html">Exhibitions</a><a href="collector.html" class="active">Collector space</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
+    <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
+  </header>
+  <main class="container dashboard" id="main" tabindex="-1" data-role-page="collector">
+    <p class="eyebrow">ART COLLECTOR</p>
+    <h1>Your collection shortlist</h1>
+    <p id="accountGreeting"></p>
+    <p class="prototype-notice" role="note">Demo collector space: saved artworks are stored in this browser. Purchases, valuations, and ownership records are not available.</p>
+    <section class="stat-grid" aria-label="Collector overview">
+      <article class="stat-card"><span>Saved artworks</span><strong id="collectorFavouriteCount">0</strong><a href="favourites.html">Open favourites</a></article>
+      <article class="stat-card"><span>Browse</span><strong>ART</strong><a href="artists.html">Explore all artworks</a></article>
+    </section>
+    <section class="dashboard-section">
+      <div class="section-heading"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>Saved works</h2></div></div>
+      <div class="grid-layout" id="collectorFavourites"></div>
+    </section>
+  </main>
+  <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p></footer>
+  <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tour guide dashboard | Artisan Gallery</title>
+  <link rel="stylesheet" href="style.css">
+  <script>(function(){try{var t=localStorage.getItem("artisanTheme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t)}catch(e){}})();</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="main-header">
+    <a class="logo" href="index.html">ARTISAN<span>.</span></a>
+    <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
+    <nav class="main-nav" id="mainNav">
+      <a href="index.html">Home</a><a href="exhibitions.html">Exhibitions</a><a href="booking.html">Visit bookings</a><a href="tour-guide.html" class="active">Guide schedule</a>
+    </nav>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
+    <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
+  </header>
+  <main class="container dashboard" id="main" tabindex="-1" data-role-page="tour-guide">
+    <p class="eyebrow">TOUR GUIDE</p>
+    <h1>Gallery tour schedule</h1>
+    <p id="accountGreeting"></p>
+    <p class="prototype-notice" role="note">Demo workspace: this page shows exhibition dates, not assigned tours or guest records. Role access is not verified by a server.</p>
+    <section class="stat-grid" aria-label="Tour overview">
+      <article class="stat-card"><span>Current and upcoming shows</span><strong id="guideShowCount">0</strong><a href="exhibitions.html">Full exhibition schedule</a></article>
+      <article class="stat-card"><span>Tour planning</span><strong>Ready</strong><a href="booking.html">Visit planning page</a></article>
+    </section>
+    <section class="dashboard-section">
+      <div class="section-heading"><div><p class="eyebrow">GALLERY FLOOR</p><h2>Shows to introduce</h2></div></div>
+      <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Artist</th><th>Dates</th><th>Location</th><th>Status</th></tr></thead><tbody id="guideExhibitions"></tbody></table></div>
+    </section>
+  </main>
+  <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p></footer>
+  <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>
+</body>
+</html>

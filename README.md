@@ -12,8 +12,11 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Visit booking form with validation (blocks past dates)
 - Mobile-friendly menu and responsive layout
 - About page with opening hours and links
-- Customer and artist dashboard previews, plus an admin overview
-- Browser-local customer and artist sign-in and registration
+- Dashboards for customers, artists, administrators, curators, tour guides, art collectors, and booking officers
+- Browser-local account registration and sign-in for demo roles
+- Artwork pricing, availability, and local inquiry tracking (no payment processing)
+- Artist profiles and searchable monthly exhibition calendar
+- Browser-local admin tools for artwork, exhibition, booking, and inquiry management
 
 ## Pages
 - `index.html`: Home and featured artworks
@@ -25,9 +28,14 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - `customer.html`: Customer bookings and saved-artwork overview
 - `artist.html`: Artist submission workspace
 - `admin.html`: Gallery administration overview
+- `curator.html`: Exhibition planning workspace
+- `tour-guide.html`: Exhibition guide schedule
+- `collector.html`: Saved-artwork shortlist
+- `booking-officer.html`: Local booking desk
+- `artist-profile.html`: Artist biography and artwork portfolio
 
 ## Accounts and dashboards
-This project is a static front-end demo. Customer and artist accounts, salted PBKDF2 password hashes, and the active session are stored in the current browser; the password itself is not stored or sent. This is not server authentication or trustworthy access control, and there is no email verification or account recovery. Do not reuse real passwords or use these pages to protect private data. Customer bookings and favourites and artist drafts are also browser-local. The admin page is an unrestricted preview. Connect a trusted backend before using real accounts, admin access, or shared data.
+This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings, favourites, drafts, and artwork inquiries are stored in the current browser only. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
 
 ## Adding an artwork
 Open `data.js` and add an object to `ARTWORKS`. If the artist is new, add them to `ARTISTS` first. Every page updates automatically.

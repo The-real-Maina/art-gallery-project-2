@@ -28,7 +28,7 @@
       <p class="eyebrow">JOIN OUR COMMUNITY</p>
       <h1>Create an account</h1>
       <p>Save favourite works and keep up with the gallery.</p>
-      <p class="prototype-notice" role="note">Demo accounts are saved in this browser only. Use a made-up password; there is no server, email verification, or secure account recovery.</p>
+      <p class="prototype-notice" role="note">Demo accounts and roles are saved in this browser only. These role choices do not grant real permissions; use made-up details and passwords. No server, email verification, or secure account recovery is configured.</p>
       <form class="auth-form" id="registerForm">
         <div class="form-group">
           <label for="registerName">Full name</label>
@@ -43,6 +43,11 @@
           <select id="registerRole" name="role" required>
             <option value="customer">Gallery visitor</option>
             <option value="artist">Artist</option>
+            <option value="administrator">Administrator (demo)</option>
+            <option value="curator">Gallery Curator</option>
+            <option value="tour-guide">Tour Guide</option>
+            <option value="collector">Art Collector</option>
+            <option value="booking-officer">Booking Officer</option>
           </select>
         </div>
         <div class="form-group">

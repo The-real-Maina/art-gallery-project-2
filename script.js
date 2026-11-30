@@ -7,7 +7,7 @@ function escapeHtml(text) {
 }
 
 function getArtistName(key) {
-  const artist = ARTISTS.find(a => a.key === key);
+  const artist = getGalleryArtist(key);
   return artist ? artist.name : key;
 }
 
@@ -41,7 +41,8 @@ function renderGallery(container, list) {
            data-index="${index}" tabindex="0" role="button">
       ${favButtonHtml(art)}
       <h3><a href="artwork.html?id=${art.id}">${escapeHtml(art.title)}</a></h3>
-      <p>By ${escapeHtml(artist)}</p>`;
+      <p>By <a href="artist-profile.html?artist=${encodeURIComponent(art.artistKey)}">${escapeHtml(artist)}</a></p>
+      <p>${escapeHtml(formatArtworkPrice(art.price))} · ${art.available === false ? 'Unavailable' : 'Available'}</p>`;
     container.appendChild(card);
   });
 }
@@ -144,7 +145,7 @@ function setupFeatured() {
   const container = document.getElementById('featuredContainer');
   if (!container) return;
 
-  currentList = ARTWORKS.filter(a => a.featured);
+  currentList = getGalleryArtworks().filter(a => a.featured);
   renderGallery(container, currentList);
   bindGalleryClicks(container);
 }
@@ -178,11 +179,22 @@ function setupArtistsPage() {
     filterSelect.appendChild(option);
   });
 
+  const roster = document.getElementById('artistRoster');
+  if (roster) {
+    roster.innerHTML = ARTISTS.map(artist => `
+      <article class="artist-roster-card">
+        <p class="eyebrow">${escapeHtml(artist.location || 'ARTISAN GALLERY')}</p>
+        <h2><a href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">${escapeHtml(artist.name)}</a></h2>
+        <p>${escapeHtml(artist.bio || 'Explore selected works by this artist.')}</p>
+        <a class="text-link" href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">View artist profile</a>
+      </article>`).join('');
+  }
+
   function update() {
     const query = searchInput.value.trim().toLowerCase();
     const artistKey = filterSelect.value;
 
-    currentList = ARTWORKS
+    currentList = getGalleryArtworks()
       .filter(art => artistKey === 'all' || art.artistKey === artistKey)
       .filter(art => {
         if (!query) return true;

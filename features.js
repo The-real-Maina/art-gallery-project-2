@@ -82,7 +82,7 @@ function renderFavourites() {
   const count = document.getElementById('favCount');
   if (!container) return;
 
-  const list = ARTWORKS.filter(a => isFav(a.id));
+  const list = getGalleryArtworks().filter(a => isFav(a.id));
   currentList = list;
 
   if (list.length === 0) {
@@ -120,9 +120,68 @@ function setupExhibitions() {
   const body = document.getElementById('exhibitionBody');
   if (!body) return;
 
-  body.innerHTML = EXHIBITIONS.map(ex => {
+  const search = document.getElementById('exhibitionSearch');
+  const monthInput = document.getElementById('calendarMonth');
+  const monthLabel = document.getElementById('calendarMonthLabel');
+  const monthDate = new Date();
+  monthInput.value = `${monthDate.getFullYear()}-${String(monthDate.getMonth() + 1).padStart(2, '0')}`;
+
+  function visibleExhibitions() {
+    const query = search.value.trim().toLowerCase();
+    const month = monthInput.value;
+    return getGalleryExhibitions().filter(ex => {
+      const monthMatches = !month || ex.start.slice(0, 7) === month || ex.end.slice(0, 7) === month ||
+        (ex.start < `${month}-01` && ex.end >= `${month}-01`);
+      const queryMatches = !query ||
+        `${ex.name} ${getArtistName(ex.artistKey)} ${ex.location}`.toLowerCase().includes(query);
+      return monthMatches && queryMatches;
+    });
+  }
+
+  function renderCalendar(exhibitions) {
+    const [year, month] = monthInput.value.split('-').map(Number);
+    if (!year || !month) return;
+    const firstDay = new Date(year, month - 1, 1).getDay();
+    const dayCount = new Date(year, month, 0).getDate();
+    const grid = document.getElementById('exhibitionCalendar');
+    const monthName = new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' });
+    monthLabel.textContent = monthName;
+    const headers = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+      .map(day => `<span class="calendar-weekday">${day}</span>`).join('');
+    let days = '';
+    for (let blank = 0; blank < firstDay; blank++) days += '<span class="calendar-day calendar-day--empty" aria-hidden="true"></span>';
+    for (let day = 1; day <= dayCount; day++) {
+      const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
+      const continuesFromPreviousMonth = day === 1;
+      const events = exhibitions.filter(ex =>
+        ex.start === iso || (continuesFromPreviousMonth && ex.start < monthStart && ex.end >= monthStart)
+      );
+      days += `<div class="calendar-day"><span class="calendar-date">${day}</span>
+        ${events.map(ex => {
+          const endLabel = new Date(`${ex.end}T00:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'short' });
+          const title = ex.start < monthStart ? `Continuing: ${ex.name}` : ex.name;
+          return `<a class="calendar-event" href="${artworkHrefForExhibition(ex)}" title="${escapeHtml(title)}">${escapeHtml(ex.name)} · until ${escapeHtml(endLabel)}</a>`;
+        }).join('')}
+      </div>`;
+    }
+    grid.innerHTML = headers + days;
+  }
+
+  function artworkHrefForExhibition(ex) {
+    const art = getGalleryArtworks().find(item => item.title === ex.name);
+    return art ? `artwork.html?id=${encodeURIComponent(art.id)}` : 'artists.html';
+  }
+
+  function render() {
+    if (!monthInput.value) {
+      const now = new Date();
+      monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+    const exhibitions = visibleExhibitions();
+    body.innerHTML = exhibitions.map(ex => {
     const status = exhibitionStatus(ex);
-    const art = ARTWORKS.find(a => a.title === ex.name);
+    const art = getGalleryArtworks().find(a => a.title === ex.name);
     const name = art
       ? `<a href="artwork.html?id=${art.id}">${escapeHtml(ex.name)}</a>`
       : escapeHtml(ex.name);
@@ -135,6 +194,24 @@ function setupExhibitions() {
       <td><span class="badge badge-${status.cls}">${status.label}</span></td>
     </tr>`;
   }).join('');
+    renderCalendar(exhibitions);
+  }
+
+  search.addEventListener('input', render);
+  monthInput.addEventListener('change', render);
+  document.getElementById('calendarPrevious').addEventListener('click', () => {
+    const [year, month] = monthInput.value.split('-').map(Number);
+    const previous = new Date(year, month - 2, 1);
+    monthInput.value = `${previous.getFullYear()}-${String(previous.getMonth() + 1).padStart(2, '0')}`;
+    render();
+  });
+  document.getElementById('calendarNext').addEventListener('click', () => {
+    const [year, month] = monthInput.value.split('-').map(Number);
+    const next = new Date(year, month, 1);
+    monthInput.value = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}`;
+    render();
+  });
+  render();
 }
 
 // ---------- 4. ARTWORK DETAIL PAGE (artwork.html?id=2) ----------
@@ -143,7 +220,8 @@ function setupArtworkPage() {
   if (!box) return;
 
   const id = Number(new URLSearchParams(window.location.search).get('id'));
-  const art = ARTWORKS.find(a => a.id === id);
+  const artworks = getGalleryArtworks();
+  const art = artworks.find(a => a.id === id);
 
   if (!art) {
     box.innerHTML = '<p class="empty-state">We could not find that artwork. ' +
@@ -152,8 +230,8 @@ function setupArtworkPage() {
   }
 
   const artist = getArtistName(art.artistKey);
-  const ex = EXHIBITIONS.find(e => e.name === art.title);
-  const others = ARTWORKS.filter(a => a.artistKey === art.artistKey && a.id !== art.id);
+  const ex = getGalleryExhibitions().find(e => e.name === art.title);
+  const others = artworks.filter(a => a.artistKey === art.artistKey && a.id !== art.id);
   document.title = `${art.title} | Artisan Gallery`;
 
   let showLine = '';
@@ -171,16 +249,104 @@ function setupArtworkPage() {
            alt="${escapeHtml(art.title)} by ${escapeHtml(artist)}">
       <div class="detail-info">
         <h1>${escapeHtml(art.title)}</h1>
-        <p class="detail-artist">By ${escapeHtml(artist)}</p>
+        <p class="detail-artist">By <a href="artist-profile.html?artist=${encodeURIComponent(art.artistKey)}">${escapeHtml(artist)}</a></p>
+        <p>${escapeHtml(art.medium || 'Artwork')}</p>
+        <p>${escapeHtml(art.description || 'A work from the Artisan Gallery collection.')}</p>
+        <p class="art-price">${escapeHtml(formatArtworkPrice(art.price))}</p>
+        <p><span class="badge ${art.available === false ? 'badge-ended' : 'badge-now'}">${art.available === false ? 'Currently unavailable' : 'Available to enquire'}</span></p>
         ${showLine}
         ${favButtonHtml(art, true)}
         <p><a class="btn" href="booking.html">Book a visit</a></p>
+        <section class="inquiry-panel">
+          <h2>Ask about this artwork</h2>
+          <p>Send an enquiry to the gallery about availability or a potential purchase. No payment is taken.</p>
+          <form id="artInquiryForm" class="auth-form">
+            <div class="form-group"><label for="inquiryName">Your name</label><input id="inquiryName" name="name" required minlength="2"></div>
+            <div class="form-group"><label for="inquiryEmail">Email address</label><input id="inquiryEmail" name="email" type="email" required></div>
+            <div class="form-group"><label for="inquiryMessage">Message</label><textarea id="inquiryMessage" name="message" rows="3" maxlength="500" placeholder="I would like to know more about this work." required></textarea></div>
+            <button type="submit" class="btn">${art.available === false ? 'Ask about availability' : 'Send enquiry'}</button>
+            <p class="form-status" id="inquiryStatus" aria-live="polite"></p>
+          </form>
+        </section>
       </div>
     </div>
     ${others.length ? `<h2 class="section-title">More by ${escapeHtml(artist)}</h2>
       <div class="grid-layout" id="moreContainer"></div>` : ''}`;
 
   if (others.length) renderGallery(document.getElementById('moreContainer'), others);
+  setupArtworkInquiry(art);
+}
+
+function setupArtworkInquiry(art) {
+  const form = document.getElementById('artInquiryForm');
+  if (!form) return;
+
+  const account = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+  if (account) {
+    document.getElementById('inquiryName').value = account.name;
+    document.getElementById('inquiryEmail').value = account.email;
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const status = document.getElementById('inquiryStatus');
+    const inquiry = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      artworkId: art.id,
+      artworkTitle: art.title,
+      name: document.getElementById('inquiryName').value.trim(),
+      email: document.getElementById('inquiryEmail').value.trim(),
+      message: document.getElementById('inquiryMessage').value.trim(),
+      createdAt: new Date().toISOString(),
+      status: 'New'
+    };
+
+    try {
+      const inquiries = JSON.parse(localStorage.getItem('artisanArtworkInquiries') || '[]');
+      if (!Array.isArray(inquiries)) throw new Error('Inquiry data is invalid.');
+      inquiries.unshift(inquiry);
+      localStorage.setItem('artisanArtworkInquiries', JSON.stringify(inquiries));
+    } catch (error) {
+      status.textContent = 'Could not save your enquiry in this browser.';
+      return;
+    }
+
+    form.reset();
+    status.textContent = 'Enquiry saved in this browser. The gallery has not been notified.';
+  });
+}
+
+function setupArtistProfile() {
+  const container = document.getElementById('artistProfile');
+  if (!container) return;
+
+  const key = new URLSearchParams(window.location.search).get('artist');
+  const artist = getGalleryArtist(key);
+  if (!artist) {
+    container.innerHTML = '<p class="empty-state">We could not find this artist. <a href="artists.html">Browse the collection</a>.</p>';
+    return;
+  }
+
+  const works = getGalleryArtworks().filter(art => art.artistKey === artist.key);
+  document.title = `${artist.name} | Artisan Gallery`;
+  container.innerHTML = `
+    <a class="back-link" href="artists.html">Back to the collection</a>
+    <section class="artist-profile-card">
+      <p class="eyebrow">FEATURED ARTIST</p>
+      <h1>${escapeHtml(artist.name)}</h1>
+      <p class="detail-artist">${escapeHtml(artist.location || 'Artisan Gallery')}</p>
+      <p><strong>Focus:</strong> ${escapeHtml(artist.medium || 'Visual arts')}</p>
+      <p>${escapeHtml(artist.bio || 'Discover selected works by this gallery artist.')}</p>
+    </section>
+    <h2 class="section-title">Works by ${escapeHtml(artist.name)}</h2>
+    <div class="grid-layout" id="artistWorks"></div>`;
+  const worksContainer = document.getElementById('artistWorks');
+  if (works.length) {
+    renderGallery(worksContainer, works);
+    bindGalleryClicks(worksContainer);
+  } else {
+    worksContainer.innerHTML = '<p class="empty-state">There are no works listed for this artist yet.</p>';
+  }
 }
 
 // ---------- START ----------
@@ -191,4 +357,5 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFavouritesPage();
   setupExhibitions();
   setupArtworkPage();
+  setupArtistProfile();
 });

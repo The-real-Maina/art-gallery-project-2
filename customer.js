@@ -10,7 +10,7 @@ function safeReadList(key) {
 function renderCustomerDashboard(account) {
   document.getElementById('accountGreeting').textContent = `Welcome, ${account.name}.`;
   const savedIds = safeReadList('artisanFavourites').map(Number);
-  const favouriteWorks = ARTWORKS.filter(art => savedIds.includes(art.id));
+  const favouriteWorks = getGalleryArtworks().filter(art => savedIds.includes(art.id));
   const bookings = safeReadList('artisanBookings')
     .filter(booking => booking.accountId === account.id ||
       String(booking.email || '').toLowerCase() === account.email)
