@@ -1,5 +1,6 @@
 const GALLERY_ARTWORKS_KEY = 'artisanGalleryArtworkCatalog';
 const GALLERY_EXHIBITIONS_KEY = 'artisanGalleryExhibitionSchedule';
+const GALLERY_ARTISTS_KEY = 'artisanGalleryArtistProfiles';
 
 function readGalleryList(key, fallback) {
   try {
@@ -21,12 +22,27 @@ function getGalleryExhibitions() {
   return readGalleryList(GALLERY_EXHIBITIONS_KEY, EXHIBITIONS);
 }
 
+function getGalleryArtists() {
+  const profiles = readGalleryList(GALLERY_ARTISTS_KEY, []);
+  const artists = ARTISTS.slice();
+  profiles.forEach(profile => {
+    const index = artists.findIndex(artist => artist.key === profile.key);
+    if (index === -1) artists.push(profile);
+    else artists[index] = Object.assign({}, artists[index], profile);
+  });
+  return artists;
+}
+
 function saveGalleryArtworks(artworks) {
   localStorage.setItem(GALLERY_ARTWORKS_KEY, JSON.stringify(artworks));
 }
 
 function saveGalleryExhibitions(exhibitions) {
   localStorage.setItem(GALLERY_EXHIBITIONS_KEY, JSON.stringify(exhibitions));
+}
+
+function saveGalleryArtists(artists) {
+  localStorage.setItem(GALLERY_ARTISTS_KEY, JSON.stringify(artists));
 }
 
 function formatArtworkPrice(price) {
@@ -38,5 +54,5 @@ function formatArtworkPrice(price) {
 }
 
 function getGalleryArtist(key) {
-  return ARTISTS.find(artist => artist.key === key);
+  return getGalleryArtists().find(artist => artist.key === key);
 }

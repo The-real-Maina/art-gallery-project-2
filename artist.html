@@ -12,7 +12,7 @@
   <header class="main-header">
     <a class="logo" href="index.html">ARTISAN<span>.</span></a>
     <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="mainNav"><span></span><span></span><span></span></button>
-    <nav class="main-nav" id="mainNav">
+    <nav class="main-nav" id="mainNav" aria-label="Primary navigation">
       <a href="index.html">Home</a><a href="exhibitions.html">Exhibitions</a><a href="artists.html">Artists</a>
       <a href="artist.html" class="active">Artist space</a><a href="customer.html">My account</a>
     </nav>
@@ -23,7 +23,7 @@
     <p class="eyebrow">ARTIST SPACE</p>
     <h1>Share your work</h1>
     <p id="accountGreeting"></p>
-    <p class="prototype-notice" role="note">Demo account: submissions are saved in this browser only and are not sent to the gallery.</p>
+    <p class="prototype-notice" role="note">Demo account: submissions are stored in this browser for administrator review. They are not sent to the gallery across devices.</p>
     <div class="about-grid artist-layout">
       <section class="info-card">
         <p class="eyebrow">NEW SUBMISSION</p>
@@ -32,6 +32,7 @@
           <div class="form-group"><label for="artistName">Artist name</label><input id="artistName" name="artist" required minlength="2"></div>
           <div class="form-group"><label for="artTitle">Artwork title</label><input id="artTitle" name="title" required maxlength="100"></div>
           <div class="form-group"><label for="artMedium">Medium</label><input id="artMedium" name="medium" placeholder="Oil on canvas" required maxlength="80"></div>
+          <div class="form-group"><label for="artImage">Artwork image URL (HTTPS)</label><input id="artImage" name="image" type="url" placeholder="https://example.com/my-artwork.jpg" required></div>
           <div class="form-group"><label for="artDescription">About this work</label><textarea id="artDescription" name="description" rows="4" maxlength="500" required></textarea></div>
           <button type="submit" class="btn">Save draft</button>
           <p class="form-status" id="submissionStatus" aria-live="polite"></p>
@@ -39,8 +40,8 @@
       </section>
       <section class="info-card">
         <p class="eyebrow">SUBMISSION TRACKER</p>
-        <h2>Your drafts</h2>
-        <p>Drafts are private to this browser and are not reviewed by gallery staff.</p>
+        <h2>Your submissions</h2>
+        <p>Track each work while it awaits review or publication.</p>
         <ul class="submission-list" id="submissionList"></ul>
         <p class="empty-state" id="submissionsEmpty">No drafts saved yet.</p>
       </section>

@@ -27,9 +27,15 @@ function setupTheme() {
 // ---------- 2. FAVOURITES (saved in this browser) ----------
 const FAV_KEY = 'artisanFavourites';
 
+function currentFavouritesKey() {
+  const account = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+  return account ? `${FAV_KEY}:${account.id}` : FAV_KEY;
+}
+
 function getFavs() {
   try {
-    return JSON.parse(localStorage.getItem(FAV_KEY)) || [];
+    const favs = JSON.parse(localStorage.getItem(currentFavouritesKey()) || '[]');
+    return Array.isArray(favs) ? favs : [];
   } catch (e) {
     return [];
   }
@@ -44,7 +50,7 @@ function toggleFav(id) {
   let favs = getFavs();
   const on = !favs.includes(id);
   favs = on ? favs.concat(id) : favs.filter(f => f !== id);
-  try { localStorage.setItem(FAV_KEY, JSON.stringify(favs)); } catch (e) { /* storage blocked */ }
+  try { localStorage.setItem(currentFavouritesKey(), JSON.stringify(favs)); } catch (e) { /* storage blocked */ }
   return on;
 }
 
@@ -147,9 +153,11 @@ function setupExhibitions() {
     const monthName = new Date(year, month - 1, 1).toLocaleDateString('en', { month: 'long', year: 'numeric' });
     monthLabel.textContent = monthName;
     const headers = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-      .map(day => `<span class="calendar-weekday">${day}</span>`).join('');
+      .map(day => `<span class="calendar-weekday" role="columnheader">${day}</span>`).join('');
     let days = '';
-    for (let blank = 0; blank < firstDay; blank++) days += '<span class="calendar-day calendar-day--empty" aria-hidden="true"></span>';
+    for (let blank = 0; blank < firstDay; blank++) {
+      days += '<span class="calendar-day calendar-day--empty" role="gridcell" aria-hidden="true"></span>';
+    }
     for (let day = 1; day <= dayCount; day++) {
       const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const monthStart = `${year}-${String(month).padStart(2, '0')}-01`;
@@ -157,7 +165,7 @@ function setupExhibitions() {
       const events = exhibitions.filter(ex =>
         ex.start === iso || (continuesFromPreviousMonth && ex.start < monthStart && ex.end >= monthStart)
       );
-      days += `<div class="calendar-day"><span class="calendar-date">${day}</span>
+      days += `<div class="calendar-day" role="gridcell" aria-label="${monthName} ${day}"><span class="calendar-date">${day}</span>
         ${events.map(ex => {
           const endLabel = new Date(`${ex.end}T00:00:00`).toLocaleDateString('en', { day: 'numeric', month: 'short' });
           const title = ex.start < monthStart ? `Continuing: ${ex.name}` : ex.name;

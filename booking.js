@@ -16,6 +16,7 @@ const VISIT_HOURS = {
 };
 
 const BOOKINGS_KEY = 'artisanBookings';
+const MAX_VISITORS_PER_SLOT = 30;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // ---------- storage (wrapped so the page still works if storage is blocked) ----------
@@ -64,6 +65,16 @@ function slotsFor(dateStr) {
   return slots;
 }
 
+function visitorsBookedForSlot(dateStr, time) {
+  return loadBookings()
+    .filter(booking => booking.date === dateStr && booking.time === time)
+    .reduce((total, booking) => total + (Number(booking.visitors) || 0), 0);
+}
+
+function remainingSlotCapacity(dateStr, time) {
+  return Math.max(0, MAX_VISITORS_PER_SLOT - visitorsBookedForSlot(dateStr, time));
+}
+
 function buildTimeOptions() {
   const dateStr = document.getElementById('bDate').value;
   const select = document.getElementById('bTime');
@@ -80,8 +91,13 @@ function buildTimeOptions() {
     return;
   }
 
-  select.innerHTML = '<option value="">Choose a time</option>' +
-    slots.map(s => `<option value="${s}">${s}</option>`).join('');
+  select.innerHTML = `<option value="">Choose a time (${MAX_VISITORS_PER_SLOT} visitors per slot)</option>` +
+    slots.map(time => {
+      const remaining = remainingSlotCapacity(dateStr, time);
+      return `<option value="${time}" ${remaining === 0 ? 'disabled' : ''}>${time} — ${
+        remaining === 0 ? 'Fully booked' : `${remaining} spaces left`
+      }</option>`;
+    }).join('');
 }
 
 // ---------- validation ----------
@@ -110,6 +126,13 @@ function validateBooking(data) {
 
   if (!Number.isInteger(data.visitors) || data.visitors < 1 || data.visitors > 10) {
     errors.bVisitors = 'You can book for 1 to 10 visitors.';
+  }
+
+  if (!errors.bDate && data.time && !slotsFor(data.date).includes(data.time)) {
+    errors.bTime = 'Choose an available gallery time slot.';
+  } else if (!errors.bDate && data.time && Number.isInteger(data.visitors) &&
+      data.visitors > remainingSlotCapacity(data.date, data.time)) {
+    errors.bTime = `Only ${remainingSlotCapacity(data.date, data.time)} spaces remain in this slot.`;
   }
 
   return errors;
