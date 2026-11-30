@@ -320,6 +320,43 @@ textarea:focus-visible, summary:focus-visible, .art-card img:focus-visible {
 
 .toolbar-search { flex: 1 1 220px; }
 
+.catalog-layout {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 30px;
+  max-width: 1440px;
+  align-items: start;
+}
+
+.catalog-heading { grid-column: 1 / -1; margin-bottom: -12px; }
+
+.catalog-sidebar, .workspace-sidebar {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--gray);
+  border-radius: 8px;
+}
+
+.catalog-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.catalog-sidebar h2 { margin-bottom: 16px; font-size: 20px; }
+.catalog-sidebar .gallery-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin: 0;
+}
+.catalog-sidebar .toolbar-search { flex: initial; }
+.catalog-sidebar .toolbar-field input,
+.catalog-sidebar .toolbar-field select { width: 100%; }
+.catalog-sidebar > p { margin-top: 18px; color: #777; font-size: 14px; }
+.catalog-content { min-width: 0; }
+.catalog-content .artist-roster { margin-top: 0; }
+.catalog-content #artworkContainer { margin-top: 20px; }
+
 .results-count {
   color: #777;
   font-size: 14px;
@@ -703,6 +740,37 @@ td a { color: var(--primary); font-weight: 600; }
 .preview-links a { color: var(--primary); font-weight: 600; }
 
 .dashboard { max-width: 1200px; }
+.dashboard-layout {
+  display: grid;
+  grid-template-columns: minmax(200px, 240px) minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1440px;
+  align-items: start;
+}
+
+.workspace-sidebar {
+  position: sticky;
+  top: 100px;
+}
+
+.workspace-sidebar nav { display: grid; gap: 6px; }
+.workspace-sidebar .eyebrow { margin-bottom: 12px; }
+.workspace-sidebar a {
+  display: block;
+  padding: 9px 11px;
+  border-radius: 5px;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.workspace-sidebar a:hover,
+.workspace-sidebar a.active {
+  color: var(--primary);
+  background: var(--light);
+}
+.workspace-content { min-width: 0; }
+.workspace-content [id], .catalog-content [id] { scroll-margin-top: 110px; }
+
 .stat-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -830,6 +898,12 @@ td a { color: var(--primary); font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
   .btn:hover, .art-card:hover { transform: none; }
+}
+
+@media (max-width: 900px) {
+  .dashboard-layout, .catalog-layout { grid-template-columns: minmax(0, 1fr); }
+  .workspace-sidebar, .catalog-sidebar { position: static; }
+  .workspace-sidebar nav { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 }
 
 @media (max-width: 768px) {

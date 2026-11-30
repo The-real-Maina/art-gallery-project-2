@@ -27,56 +27,58 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
   </header>
 
-  <main class="container" id="main" tabindex="-1">
-    <h1>Our Artists</h1>
-    <div class="artist-roster" id="artistRoster"></div>
+  <main class="container catalog-layout" id="main" tabindex="-1">
+    <h1 class="catalog-heading">Our Artists</h1>
+    <aside class="catalog-sidebar" aria-labelledby="collectionFiltersTitle">
+      <h2 id="collectionFiltersTitle">Filter the collection</h2>
+      <div class="gallery-toolbar">
+        <div class="toolbar-field toolbar-search">
+          <label for="artSearch">Search by title or artist</label>
+          <input type="search" id="artSearch" placeholder="Try &quot;Stillness&quot; or &quot;David&quot;">
+        </div>
 
-    <!-- SEARCH, FILTER AND SORT (options and cards are generated from data.js) -->
-    <div class="gallery-toolbar">
-      <div class="toolbar-field toolbar-search">
-        <label for="artSearch">Search by title or artist</label>
-        <input type="search" id="artSearch" placeholder="Try &quot;Stillness&quot; or &quot;David&quot;">
-      </div>
+        <div class="toolbar-field">
+          <label for="artistFilter">Artist</label>
+          <select id="artistFilter">
+            <option value="all">All Artists</option>
+          </select>
+        </div>
 
-      <div class="toolbar-field">
-        <label for="artistFilter">Artist</label>
-        <select id="artistFilter">
-          <option value="all">All Artists</option>
-        </select>
+        <div class="toolbar-field">
+          <label for="artSort">Sort by</label>
+          <select id="artSort">
+            <option value="default">Default order</option>
+            <option value="title-asc">Title A to Z</option>
+            <option value="title-desc">Title Z to A</option>
+            <option value="artist-asc">Artist A to Z</option>
+            <option value="price-asc">Price low to high</option>
+            <option value="price-desc">Price high to low</option>
+          </select>
+        </div>
+        <div class="toolbar-field">
+          <label for="minPrice">Minimum price (KES)</label>
+          <input type="number" id="minPrice" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="toolbar-field">
+          <label for="maxPrice">Maximum price (KES)</label>
+          <input type="number" id="maxPrice" min="0" step="1" inputmode="numeric">
+        </div>
+        <div class="toolbar-field">
+          <label for="availabilityFilter">Availability</label>
+          <select id="availabilityFilter">
+            <option value="all">All artworks</option>
+            <option value="available">Available</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+        </div>
       </div>
-
-      <div class="toolbar-field">
-        <label for="artSort">Sort by</label>
-        <select id="artSort">
-          <option value="default">Default order</option>
-          <option value="title-asc">Title A to Z</option>
-          <option value="title-desc">Title Z to A</option>
-          <option value="artist-asc">Artist A to Z</option>
-          <option value="price-asc">Price low to high</option>
-          <option value="price-desc">Price high to low</option>
-        </select>
-      </div>
-      <div class="toolbar-field">
-        <label for="minPrice">Minimum price (KES)</label>
-        <input type="number" id="minPrice" min="0" step="1" inputmode="numeric">
-      </div>
-      <div class="toolbar-field">
-        <label for="maxPrice">Maximum price (KES)</label>
-        <input type="number" id="maxPrice" min="0" step="1" inputmode="numeric">
-      </div>
-      <div class="toolbar-field">
-        <label for="availabilityFilter">Availability</label>
-        <select id="availabilityFilter">
-          <option value="all">All artworks</option>
-          <option value="available">Available</option>
-          <option value="unavailable">Unavailable</option>
-        </select>
-      </div>
+      <p>Choose an artist, price range, or availability to narrow the collection.</p>
+    </aside>
+    <div class="catalog-content">
+      <div class="artist-roster" id="artistRoster"></div>
+      <p class="results-count" id="resultsCount" aria-live="polite"></p>
+      <div class="grid-layout" id="artworkContainer"></div>
     </div>
-
-    <p class="results-count" id="resultsCount" aria-live="polite"></p>
-
-    <div class="grid-layout" id="artworkContainer"></div>
   </main>
 
   <!-- LIGHTBOX MODAL -->

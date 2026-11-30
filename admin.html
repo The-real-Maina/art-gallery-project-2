@@ -19,7 +19,20 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1">
+    <aside class="workspace-sidebar" aria-label="Administrator workspace">
+      <p class="eyebrow">ADMIN WORKSPACE</p>
+      <nav aria-label="Administrator sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#adminSubmissionsSection">Artist submissions</a>
+        <a href="#adminArtworksSection">Manage artworks</a>
+        <a href="#adminExhibitionsSection">Manage exhibitions</a>
+        <a href="#adminInquiriesSection">Artwork enquiries</a>
+        <a href="#adminBookingsSection">Bookings</a>
+        <a href="artists.html">Public collection</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">ADMINISTRATOR DEMO</p>
     <h1>Gallery overview</h1>
     <p id="accountGreeting"></p>
@@ -30,14 +43,14 @@
       <article class="stat-card"><span>Local bookings</span><strong id="adminBookingCount">0</strong><a href="booking.html">Open booking form</a></article>
       <article class="stat-card"><span>Artists</span><strong id="adminArtistCount">0</strong><a href="artist.html">Artist workspace</a></article>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="adminSubmissionsSection">
       <div class="section-heading"><div><p class="eyebrow">ARTIST RELATIONS</p><h2>Review artist submissions</h2></div></div>
       <p class="results-count">Approve a submission to publish it to the artwork catalog, or decline it.</p>
       <div class="table-responsive"><table><thead><tr><th>Artwork</th><th>Artist</th><th>Medium</th><th>Submitted</th><th>Status</th><th>Review</th></tr></thead><tbody id="adminSubmissions"></tbody></table></div>
       <p class="empty-state" id="adminSubmissionsEmpty" hidden>No artist submissions in this browser.</p>
       <p class="form-status" id="adminSubmissionStatus" aria-live="polite"></p>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="adminArtworksSection">
       <div class="section-heading"><div><p class="eyebrow">COLLECTION</p><h2>Manage artworks</h2></div></div>
       <form id="newArtworkForm" class="admin-form">
         <h3>Add artwork</h3>
@@ -55,7 +68,7 @@
       </form>
       <div id="adminArtworkList" class="admin-record-list"></div>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="adminExhibitionsSection">
       <div class="section-heading"><div><p class="eyebrow">PROGRAMME</p><h2>Manage exhibitions</h2></div><a class="text-link" href="exhibitions.html">Public schedule</a></div>
       <form id="newExhibitionForm" class="admin-form">
         <h3>Add exhibition</h3>
@@ -71,17 +84,18 @@
       </form>
       <div id="adminExhibitions" class="admin-record-list"></div>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="adminInquiriesSection">
       <div class="section-heading"><div><p class="eyebrow">COLLECTOR SERVICES</p><h2>Artwork enquiries</h2></div></div>
       <div class="table-responsive"><table><thead><tr><th>Artwork</th><th>From</th><th>Email</th><th>Message</th><th>Received</th><th>Status</th></tr></thead><tbody id="adminInquiries"></tbody></table></div>
       <p class="empty-state" id="adminInquiriesEmpty" hidden>No enquiries saved in this browser.</p>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="adminBookingsSection">
       <div class="section-heading"><div><p class="eyebrow">VISITOR ACTIVITY</p><h2>Bookings saved on this device</h2></div></div>
       <div class="table-responsive"><table><thead><tr><th>Visitor</th><th>Date</th><th>Time</th><th>Visitors</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminBookings"></tbody></table></div>
       <p class="empty-state" id="adminBookingsEmpty" hidden>No local bookings recorded. Bookings from other devices are not available in this demo.</p>
       <p class="form-status" id="adminBookingStatus" aria-live="polite"></p>
     </section>
+    </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>
   <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="admin.js"></script>

@@ -18,7 +18,18 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1" data-role-page="collector">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1" data-role-page="collector">
+    <aside class="workspace-sidebar" aria-label="Collector workspace">
+      <p class="eyebrow">COLLECTOR MENU</p>
+      <nav aria-label="Collector workspace sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#collector-shortlist">Saved works</a>
+        <a href="#collectorEnquiries">Artwork enquiries</a>
+        <a href="artists.html">Browse collection</a>
+        <a href="exhibitions.html">Exhibitions</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">ART COLLECTOR</p>
     <h1>Your collection shortlist</h1>
     <p id="accountGreeting"></p>
@@ -27,7 +38,7 @@
       <article class="stat-card"><span>Saved artworks</span><strong id="collectorFavouriteCount">0</strong><a href="favourites.html">Open favourites</a></article>
       <article class="stat-card"><span>Artwork enquiries</span><strong id="collectorInquiryCount">0</strong><a href="#collectorEnquiries">Track enquiries</a></article>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="collector-shortlist">
       <div class="section-heading"><div><p class="eyebrow">YOUR SHORTLIST</p><h2>Saved works</h2></div></div>
       <div class="grid-layout" id="collectorFavourites"></div>
     </section>
@@ -37,6 +48,7 @@
       <div class="table-responsive"><table><thead><tr><th>Artwork</th><th>Your message</th><th>Submitted</th><th>Status</th><th>Next step</th></tr></thead><tbody id="collectorInquiries"></tbody></table></div>
       <p class="empty-state" id="collectorInquiriesEmpty" hidden>No artwork enquiries yet. Browse a work and use its enquiry form to register your interest.</p>
     </section>
+    </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>
   <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>

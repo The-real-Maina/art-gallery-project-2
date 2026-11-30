@@ -19,13 +19,24 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1">
+    <aside class="workspace-sidebar" aria-label="Artist workspace">
+      <p class="eyebrow">ARTIST MENU</p>
+      <nav aria-label="Artist workspace sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#artistSubmissionSection">Submit artwork</a>
+        <a href="#artistSubmissionsSection">Submission tracker</a>
+        <a href="artists.html">Public collection</a>
+        <a href="exhibitions.html">Exhibitions</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">ARTIST SPACE</p>
     <h1>Share your work</h1>
     <p id="accountGreeting"></p>
     <p class="prototype-notice" role="note">Demo account: submissions are stored in this browser for administrator review. They are not sent to the gallery across devices.</p>
     <div class="about-grid artist-layout">
-      <section class="info-card">
+      <section class="info-card" id="artistSubmissionSection">
         <p class="eyebrow">NEW SUBMISSION</p>
         <h2>Propose an artwork</h2>
         <form id="submissionForm" class="auth-form">
@@ -38,13 +49,14 @@
           <p class="form-status" id="submissionStatus" aria-live="polite"></p>
         </form>
       </section>
-      <section class="info-card">
+      <section class="info-card" id="artistSubmissionsSection">
         <p class="eyebrow">SUBMISSION TRACKER</p>
         <h2>Your submissions</h2>
         <p>Track each work while it awaits review or publication.</p>
         <ul class="submission-list" id="submissionList"></ul>
         <p class="empty-state" id="submissionsEmpty">No artwork submissions yet.</p>
       </section>
+    </div>
     </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>

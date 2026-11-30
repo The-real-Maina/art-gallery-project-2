@@ -18,7 +18,18 @@
     <button type="button" class="theme-toggle" id="themeToggle" aria-pressed="false">Dark mode</button>
     <button type="button" class="theme-toggle" id="logoutButton">Sign out</button>
   </header>
-  <main class="container dashboard" id="main" tabindex="-1" data-role-page="tour-guide">
+  <main class="container dashboard dashboard-layout" id="main" tabindex="-1" data-role-page="tour-guide">
+    <aside class="workspace-sidebar" aria-label="Tour guide workspace">
+      <p class="eyebrow">GUIDE MENU</p>
+      <nav aria-label="Tour guide workspace sections">
+        <a class="active" href="#workspace-overview">Overview</a>
+        <a href="#guideExhibitionsSection">Current exhibitions</a>
+        <a href="#guidedTours">My guided tours</a>
+        <a href="exhibitions.html">Public schedule</a>
+        <a href="booking.html">Visit bookings</a>
+      </nav>
+    </aside>
+    <div class="workspace-content" id="workspace-overview">
     <p class="eyebrow">TOUR GUIDE</p>
     <h1>Gallery tour schedule</h1>
     <p id="accountGreeting"></p>
@@ -27,7 +38,7 @@
       <article class="stat-card"><span>Current and upcoming shows</span><strong id="guideShowCount">0</strong><a href="exhibitions.html">Full exhibition schedule</a></article>
       <article class="stat-card"><span>Your upcoming tours</span><strong id="guideTourCount">0</strong><a href="#guidedTours">Manage tours</a></article>
     </section>
-    <section class="dashboard-section">
+    <section class="dashboard-section" id="guideExhibitionsSection">
       <div class="section-heading"><div><p class="eyebrow">GALLERY FLOOR</p><h2>Shows to introduce</h2></div></div>
       <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Artist</th><th>Dates</th><th>Location</th><th>Status</th></tr></thead><tbody id="guideExhibitions"></tbody></table></div>
     </section>
@@ -48,6 +59,7 @@
       <div class="table-responsive"><table><thead><tr><th>Exhibition</th><th>Date</th><th>Time</th><th>Duration</th><th>Meeting point</th><th>Capacity</th><th>Status</th><th>Action</th></tr></thead><tbody id="guideTours"></tbody></table></div>
       <p class="empty-state" id="guideToursEmpty" hidden>You have no tours scheduled. Choose an exhibition above to add one.</p>
     </section>
+    </div>
   </main>
   <footer class="main-footer"><p>&copy; 2026 Artisan Gallery. All rights reserved.</p><p><a href="mailto:jjaredmaina@gmail.com">jjaredmaina@gmail.com</a></p></footer>
   <script src="data.js"></script><script src="gallery-data.js"></script><script src="script.js"></script><script src="features.js"></script><script src="auth.js"></script><script src="gallery-role-dashboard.js"></script>
