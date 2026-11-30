@@ -90,6 +90,7 @@ function setupCuratorWorkspace() {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!hasPermission('exhibitions:manage')) return;
     const status = document.getElementById('curatorStatus');
     const start = startInput.value;
     const end = document.getElementById('curatorExhibitionEnd').value;
@@ -127,6 +128,7 @@ function setupCuratorWorkspace() {
     const editForm = event.target.closest('form[data-curator-exhibition]');
     if (!editForm) return;
     event.preventDefault();
+    if (!hasPermission('exhibitions:manage')) return;
     const values = new FormData(editForm);
     const start = String(values.get('start'));
     const end = String(values.get('end'));
@@ -172,7 +174,7 @@ function setupCuratorWorkspace() {
 
   list.addEventListener('click', event => {
     const button = event.target.closest('[data-delete-curator-exhibition]');
-    if (!button) return;
+    if (!button || !hasPermission('exhibitions:manage')) return;
     const index = Number(button.dataset.deleteCuratorExhibition);
     const exhibitions = getGalleryExhibitions();
     if (!Number.isInteger(index) || !exhibitions[index]) return;
@@ -250,6 +252,7 @@ function setupTourGuideWorkspace(account) {
   const form = document.getElementById('guidedTourForm');
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!hasPermission('tours:manage')) return;
     const status = document.getElementById('tourStatus');
     const exhibition = select.value === '' ? null : exhibitions[Number(select.value)];
     const date = dateInput.value;
@@ -294,7 +297,7 @@ function setupTourGuideWorkspace(account) {
 
   document.getElementById('guideTours').addEventListener('click', event => {
     const button = event.target.closest('[data-cancel-tour]');
-    if (!button) return;
+    if (!button || !hasPermission('tours:manage')) return;
     const tours = roleDashboardTours();
     const tour = tours.find(item => item.id === button.dataset.cancelTour &&
       item.guideId === account.id);
@@ -328,7 +331,7 @@ function renderCollectorDashboard(account) {
   let inquiries = [];
   try {
     const savedInquiries = JSON.parse(localStorage.getItem('artisanArtworkInquiries') || '[]');
-    inquiries = Array.isArray(savedInquiries)
+    inquiries = hasPermission('inquiries:view-own') && Array.isArray(savedInquiries)
       ? savedInquiries.filter(inquiry => inquiry.accountId === account.id)
       : [];
   } catch (error) {
@@ -384,6 +387,8 @@ function setupBookingOfficerWorkspace() {
     const checkInButton = event.target.closest('[data-check-in]');
     const cancelButton = event.target.closest('[data-cancel-booking]');
     if (!checkInButton && !cancelButton) return;
+    if (checkInButton && !hasPermission('bookings:check-in')) return;
+    if (cancelButton && !hasPermission('bookings:cancel')) return;
     const bookings = roleDashboardBookings();
     const ref = (checkInButton || cancelButton).dataset[
       checkInButton ? 'checkIn' : 'cancelBooking'

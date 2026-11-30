@@ -19,6 +19,22 @@ const ROLE_DASHBOARDS = {
   collector: 'collector.html',
   'booking-officer': 'booking-officer.html'
 };
+const ROLE_PERMISSIONS = {
+  customer: ['dashboard:customer', 'bookings:cancel-own', 'artworks:favourite'],
+  artist: ['dashboard:artist', 'submissions:create', 'artworks:favourite'],
+  administrator: [
+    'dashboard:administrator',
+    'artwork:manage',
+    'exhibitions:manage',
+    'bookings:manage',
+    'inquiries:manage',
+    'submissions:review'
+  ],
+  curator: ['dashboard:curator', 'exhibitions:manage'],
+  'tour-guide': ['dashboard:tour-guide', 'tours:manage'],
+  collector: ['dashboard:collector', 'artworks:favourite', 'inquiries:view-own'],
+  'booking-officer': ['dashboard:booking-officer', 'bookings:check-in', 'bookings:cancel']
+};
 
 function readAuthUsers() {
   const saved = localStorage.getItem(AUTH_USERS_KEY);
@@ -83,11 +99,20 @@ function getCurrentAccount() {
   }
 }
 
-function requireAccountRole(role) {
+function hasPermission(permission) {
   const account = getCurrentAccount();
-  if (account && account.role === role) return account;
+  return Boolean(account && ROLE_PERMISSIONS[account.role].includes(permission));
+}
+
+function requirePermission(permission) {
+  const account = getCurrentAccount();
+  if (account && ROLE_PERMISSIONS[account.role].includes(permission)) return account;
   window.location.replace('login.html');
   return null;
+}
+
+function requireAccountRole(role) {
+  return requirePermission(`dashboard:${role}`);
 }
 
 function showAuthError(status, error) {

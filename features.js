@@ -45,8 +45,14 @@ function isFav(id) {
   return getFavs().includes(id);
 }
 
+function canFavouriteArtworks() {
+  const account = typeof getCurrentAccount === 'function' ? getCurrentAccount() : null;
+  return !account || (typeof hasPermission === 'function' && hasPermission('artworks:favourite'));
+}
+
 // Adds or removes an artwork and returns whether it is now a favourite
 function toggleFav(id) {
+  if (!canFavouriteArtworks()) return false;
   let favs = getFavs();
   const on = !favs.includes(id);
   favs = on ? favs.concat(id) : favs.filter(f => f !== id);
@@ -60,6 +66,7 @@ function favInner(on, withLabel) {
 }
 
 function favButtonHtml(art, withLabel) {
+  if (!canFavouriteArtworks()) return '';
   const on = isFav(art.id);
   return `<button type="button" class="fav-btn${withLabel ? ' fav-btn--label' : ''}"
     data-id="${art.id}" data-label="${withLabel ? 1 : 0}" aria-pressed="${on}"
@@ -69,7 +76,7 @@ function favButtonHtml(art, withLabel) {
 function setupFavButtons() {
   document.addEventListener('click', e => {
     const btn = e.target.closest('.fav-btn');
-    if (!btn) return;
+    if (!btn || !canFavouriteArtworks()) return;
 
     const id = Number(btn.dataset.id);
     const on = toggleFav(id);
@@ -90,6 +97,12 @@ function renderFavourites() {
 
   const list = getGalleryArtworks().filter(a => isFav(a.id));
   currentList = list;
+
+  if (!canFavouriteArtworks()) {
+    container.innerHTML = '<p class="empty-state">Favourites are not available for this role.</p>';
+    count.textContent = '';
+    return;
+  }
 
   if (list.length === 0) {
     container.innerHTML = '<p class="empty-state">You have not saved any artworks yet. ' +

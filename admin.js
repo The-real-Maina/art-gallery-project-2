@@ -152,6 +152,7 @@ function bindAdminForms() {
   newArtworkForm.dataset.adminBound = 'true';
   newArtworkForm.addEventListener('submit', event => {
     event.preventDefault();
+    if (!hasPermission('artwork:manage')) return;
     const form = event.currentTarget;
     const artworks = getGalleryArtworks();
     const image = document.getElementById('newArtImage').value.trim();
@@ -184,6 +185,7 @@ function bindAdminForms() {
 
   document.getElementById('newExhibitionForm').addEventListener('submit', event => {
     event.preventDefault();
+    if (!hasPermission('exhibitions:manage')) return;
     const form = event.currentTarget;
     const start = document.getElementById('newExhibitionStart').value;
     const end = document.getElementById('newExhibitionEnd').value;
@@ -216,6 +218,7 @@ function bindAdminForms() {
     const form = event.target.closest('form[data-edit-artwork]');
     if (!form) return;
     event.preventDefault();
+    if (!hasPermission('artwork:manage')) return;
     const formData = new FormData(form);
     const id = Number(form.dataset.editArtwork);
     const image = String(formData.get('image')).trim();
@@ -242,6 +245,7 @@ function bindAdminForms() {
     const form = event.target.closest('form[data-edit-exhibition]');
     if (!form) return;
     event.preventDefault();
+    if (!hasPermission('exhibitions:manage')) return;
     const formData = new FormData(form);
     const start = String(formData.get('start'));
     const end = String(formData.get('end'));
@@ -264,14 +268,16 @@ function bindAdminForms() {
 
   document.getElementById('adminArtworkList').addEventListener('click', event => {
     const button = event.target.closest('[data-delete-artwork]');
-    if (!button || !window.confirm('Delete this artwork from this browser’s catalog?')) return;
+    if (!button || !hasPermission('artwork:manage') ||
+        !window.confirm('Delete this artwork from this browser’s catalog?')) return;
     saveGalleryArtworks(getGalleryArtworks().filter(art => art.id !== Number(button.dataset.deleteArtwork)));
     refreshAdmin();
   });
 
   document.getElementById('adminExhibitions').addEventListener('click', event => {
     const button = event.target.closest('[data-delete-exhibition]');
-    if (!button || !window.confirm('Delete this exhibition from this browser’s schedule?')) return;
+    if (!button || !hasPermission('exhibitions:manage') ||
+        !window.confirm('Delete this exhibition from this browser’s schedule?')) return;
     const exhibitions = getGalleryExhibitions();
     exhibitions.splice(Number(button.dataset.deleteExhibition), 1);
     saveGalleryExhibitions(exhibitions);
@@ -280,7 +286,7 @@ function bindAdminForms() {
 
   document.getElementById('adminBookings').addEventListener('click', event => {
     const button = event.target.closest('[data-delete-booking]');
-    if (!button) return;
+    if (!button || !hasPermission('bookings:manage')) return;
     const ref = button.dataset.deleteBooking;
     const bookings = readLocalBookings();
     const booking = bookings.find(item => item.ref === ref);
@@ -300,7 +306,7 @@ function bindAdminForms() {
 
   document.getElementById('adminInquiries').addEventListener('change', event => {
     const select = event.target.closest('[data-inquiry-status]');
-    if (!select) return;
+    if (!select || !hasPermission('inquiries:manage')) return;
     const inquiries = readArtworkInquiries().map(inquiry =>
       inquiry.id === select.dataset.inquiryStatus ? { ...inquiry, status: select.value } : inquiry
     );
@@ -309,7 +315,7 @@ function bindAdminForms() {
 
   document.getElementById('adminSubmissions').addEventListener('click', event => {
     const button = event.target.closest('[data-review-submission]');
-    if (!button) return;
+    if (!button || !hasPermission('submissions:review')) return;
     const status = document.getElementById('adminSubmissionStatus');
     const submissions = readArtistSubmissions();
     const submission = submissions.find(item => item.id === button.dataset.reviewSubmission);

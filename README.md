@@ -15,6 +15,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Dashboards for customers, artists, administrators, curators, tour guides, art collectors, and booking officers
 - Role-specific workflows: visitors manage bookings and favourites; artists submit works; curators manage exhibitions; guides schedule tours; collectors track enquiries; booking officers check in or cancel visitors
 - Browser-local account registration and sign-in for demo roles
+- Central role-permission rules for dashboard access and role-specific actions
 - Artwork pricing, availability, and local inquiry tracking (no payment processing)
 - Artist profiles and searchable monthly exhibition calendar
 - Browser-local admin tools for artwork, exhibition, booking, and inquiry management
@@ -40,7 +41,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - `artist-profile.html`: Artist biography and artwork portfolio
 
 ## Accounts and dashboards
-This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings and their check-in/cancellation status, guided tours, favourites, artist submissions, and artwork inquiries are stored in the current browser only. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and browser roles are not real access control. There is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
+This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings and their check-in/cancellation status, guided tours, favourites, artist submissions, and artwork inquiries are stored in the current browser only. The app applies a role-permission matrix to dashboard access and role-specific actions, but anyone can choose a role or edit browser storage; this demonstrates RBAC and is not secure authorization. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and there is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
 
 ## Adding an artwork
 Open `data.js` and add an object to `ARTWORKS`. If the artist is new, add them to `ARTISTS` first. Every page updates automatically.

@@ -50,7 +50,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const bookings = document.getElementById('customerBookings');
   bookings.addEventListener('click', event => {
     const button = event.target.closest('[data-cancel-customer-booking]');
-    if (!button) return;
+    if (!button || !hasPermission('bookings:cancel-own')) return;
     const status = document.getElementById('customerBookingStatus');
     const allBookings = safeReadList('artisanBookings');
     const booking = allBookings.find(item =>
