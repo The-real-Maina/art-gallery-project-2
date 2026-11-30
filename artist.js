@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (!hasPermission('submissions:create')) return;
     const status = document.getElementById('submissionStatus');
     const image = document.getElementById('artImage').value.trim();
     if (!/^https:\/\//i.test(image)) {
