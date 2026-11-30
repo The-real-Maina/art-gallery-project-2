@@ -30,7 +30,10 @@ function loadBookings() {
 function saveBookings(list) {
   try {
     localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list));
-  } catch (e) { /* storage unavailable: the booking is still confirmed on screen */ }
+    return true;
+  } catch (error) {
+    return false;
+  }
 }
 
 // ---------- date and time helpers ----------
@@ -226,10 +229,14 @@ function setupBooking() {
     );
     const all = loadBookings();
     all.push(booking);
-    saveBookings(all);
+    if (!saveBookings(all)) {
+      document.getElementById('bookingStatus').textContent = 'Could not save your booking in this browser. Please try again.';
+      return;
+    }
 
     form.reset();
     visitorsInput.value = 1;
+    document.getElementById('bookingStatus').textContent = '';
     showConfirmation(booking);
     renderBookings();
   });
@@ -237,7 +244,13 @@ function setupBooking() {
   document.getElementById('bookingList').addEventListener('click', e => {
     const btn = e.target.closest('button[data-ref]');
     if (!btn) return;
-    saveBookings(loadBookings().filter(b => b.ref !== btn.dataset.ref));
+    if (!window.confirm('Cancel this visit reservation?')) return;
+    const updatedBookings = loadBookings().filter(b => b.ref !== btn.dataset.ref);
+    if (!saveBookings(updatedBookings)) {
+      document.getElementById('bookingStatus').textContent = 'Could not cancel this booking in the browser.';
+      return;
+    }
+    document.getElementById('bookingStatus').textContent = 'Booking cancelled.';
     renderBookings();
   });
 

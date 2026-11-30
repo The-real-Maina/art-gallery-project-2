@@ -1,6 +1,24 @@
 const AUTH_USERS_KEY = 'artisanUsers';
 const AUTH_SESSION_KEY = 'artisanSession';
 const PASSWORD_ITERATIONS = 120000;
+const ACCOUNT_ROLES = [
+  'customer',
+  'artist',
+  'administrator',
+  'curator',
+  'tour-guide',
+  'collector',
+  'booking-officer'
+];
+const ROLE_DASHBOARDS = {
+  customer: 'customer.html',
+  artist: 'artist.html',
+  administrator: 'admin.html',
+  curator: 'curator.html',
+  'tour-guide': 'tour-guide.html',
+  collector: 'collector.html',
+  'booking-officer': 'booking-officer.html'
+};
 
 function readAuthUsers() {
   const saved = localStorage.getItem(AUTH_USERS_KEY);
@@ -58,7 +76,7 @@ function setCurrentAccount(user) {
 function getCurrentAccount() {
   try {
     const account = JSON.parse(localStorage.getItem(AUTH_SESSION_KEY) || 'null');
-    if (!account || !['customer', 'artist'].includes(account.role)) return null;
+    if (!account || !ACCOUNT_ROLES.includes(account.role)) return null;
     return account;
   } catch (error) {
     return null;
@@ -92,8 +110,8 @@ function setupRegisterForm() {
     const role = document.getElementById('registerRole').value;
     const password = document.getElementById('registerPassword').value;
 
-    if (!['customer', 'artist'].includes(role)) {
-      status.textContent = 'Choose a customer or artist account.';
+    if (!ACCOUNT_ROLES.includes(role)) {
+      status.textContent = 'Choose one of the listed gallery roles.';
       return;
     }
 
@@ -123,7 +141,7 @@ function setupRegisterForm() {
         return;
       }
 
-      window.location.href = role === 'artist' ? 'artist.html' : 'customer.html';
+      window.location.href = ROLE_DASHBOARDS[role];
     } catch (error) {
       showAuthError(status, error);
     }
@@ -156,7 +174,7 @@ function setupLoginForm() {
       }
 
       setCurrentAccount(user);
-      window.location.href = user.role === 'artist' ? 'artist.html' : 'customer.html';
+      window.location.href = ROLE_DASHBOARDS[user.role] || 'login.html';
     } catch (error) {
       showAuthError(status, error);
     }
