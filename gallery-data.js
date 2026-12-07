@@ -1,6 +1,8 @@
 const GALLERY_ARTWORKS_KEY = 'artisanGalleryArtworkCatalog';
 const GALLERY_EXHIBITIONS_KEY = 'artisanGalleryExhibitionSchedule';
 const GALLERY_ARTISTS_KEY = 'artisanGalleryArtistProfiles';
+const GALLERY_ARTWORKS_SEED_VERSION_KEY = 'artisanGalleryArtworkSeedVersion';
+const GALLERY_ARTWORKS_SEED_VERSION = 1;
 
 function readGalleryList(key, fallback) {
   try {
@@ -15,7 +17,18 @@ function readGalleryList(key, fallback) {
 }
 
 function getGalleryArtworks() {
-  return readGalleryList(GALLERY_ARTWORKS_KEY, ARTWORKS);
+  const artworks = readGalleryList(GALLERY_ARTWORKS_KEY, ARTWORKS);
+  if (localStorage.getItem(GALLERY_ARTWORKS_KEY) === null ||
+      Number(localStorage.getItem(GALLERY_ARTWORKS_SEED_VERSION_KEY) || 0) >= GALLERY_ARTWORKS_SEED_VERSION) {
+    return artworks;
+  }
+
+  const existingIds = new Set(artworks.map(art => Number(art.id)));
+  const addedSeedWorks = ARTWORKS.filter(art => art.id >= 5 && !existingIds.has(art.id));
+  const migrated = artworks.concat(addedSeedWorks);
+  saveGalleryArtworks(migrated);
+  localStorage.setItem(GALLERY_ARTWORKS_SEED_VERSION_KEY, String(GALLERY_ARTWORKS_SEED_VERSION));
+  return migrated;
 }
 
 function getGalleryExhibitions() {

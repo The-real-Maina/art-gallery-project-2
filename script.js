@@ -29,6 +29,7 @@ function canCancelBooking(booking) {
 // 1. RENDER ARTWORK CARDS FROM data.js
 // ============================================================
 function renderGallery(container, list) {
+  container._galleryArtworks = list;
   container.innerHTML = '';
 
   if (list.length === 0) {
@@ -62,12 +63,16 @@ function renderGallery(container, list) {
 function bindGalleryClicks(container) {
   container.addEventListener('click', e => {
     const img = e.target.closest('img[data-index]');
-    if (img) openLightbox(Number(img.dataset.index));
+    if (img) {
+      currentList = container._galleryArtworks || currentList;
+      openLightbox(Number(img.dataset.index));
+    }
   });
 
   container.addEventListener('keydown', e => {
     if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('img[data-index]')) {
       e.preventDefault();
+      currentList = container._galleryArtworks || currentList;
       openLightbox(Number(e.target.dataset.index));
     }
   });
@@ -205,6 +210,7 @@ function setupArtistsPage() {
   const styleFilter = document.getElementById('styleFilter');
   const colorFilter = document.getElementById('colorFilter');
   const sizeFilter = document.getElementById('sizeFilter');
+  const mediumFilter = document.getElementById('mediumFilter');
 
   // Build the artist dropdown from data.js
   getGalleryArtists().forEach(artist => {
@@ -213,6 +219,24 @@ function setupArtistsPage() {
     option.textContent = artist.name;
     filterSelect.appendChild(option);
   });
+  function populateOptions(select, values) {
+    if (!select) return;
+    const selected = select.value;
+    while (select.options.length > 1) select.remove(1);
+    Array.from(new Set(values.filter(Boolean)))
+      .sort((a, b) => a.localeCompare(b))
+      .forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+    if (Array.from(select.options).some(option => option.value === selected)) select.value = selected;
+  }
+  const filterArtworks = getGalleryArtworks();
+  populateOptions(mediumFilter, filterArtworks.map(art => art.medium));
+  populateOptions(styleFilter, filterArtworks.map(art => art.style));
+  populateOptions(colorFilter, filterArtworks.map(art => art.color));
 
   const roster = document.getElementById('artistRoster');
   if (roster) {
@@ -239,6 +263,7 @@ function setupArtistsPage() {
         (availability.value === 'available' ? art.available !== false : art.available === false))
       .filter(art => !styleFilter || styleFilter.value === 'all' || art.style === styleFilter.value)
       .filter(art => !colorFilter || colorFilter.value === 'all' || art.color === colorFilter.value)
+      .filter(art => !mediumFilter || mediumFilter.value === 'all' || art.medium === mediumFilter.value)
       .filter(art => {
         if (!sizeFilter || sizeFilter.value === 'all') return true;
         const width = Number(String(art.dimensions || '').match(/\d+/)?.[0] || 0);
@@ -267,6 +292,7 @@ function setupArtistsPage() {
   if (styleFilter) styleFilter.addEventListener('change', update);
   if (colorFilter) colorFilter.addEventListener('change', update);
   if (sizeFilter) sizeFilter.addEventListener('change', update);
+  if (mediumFilter) mediumFilter.addEventListener('change', update);
 
   bindGalleryClicks(container);
   update();

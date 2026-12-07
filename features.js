@@ -206,6 +206,7 @@ function setupExhibitions() {
     const name = art
       ? `<a href="artwork.html?id=${art.id}">${escapeHtml(ex.name)}</a>`
       : escapeHtml(ex.name);
+    const reminded = readStoredList(REMINDERS_KEY).includes(ex.name);
 
     return `<tr>
       <td>${name}</td>
@@ -213,6 +214,10 @@ function setupExhibitions() {
       <td>${shortDate(ex.start)} to ${shortDate(ex.end)}</td>
       <td>${escapeHtml(ex.location)}</td>
       <td><span class="badge badge-${status.cls}">${status.label}</span></td>
+      <td><button type="button" class="exhibition-reminder link-btn" data-name="${escapeHtml(ex.name)}"
+        aria-pressed="${reminded}">${reminded ? 'Reminder set' : 'Remind me'}</button>
+        <button type="button" class="download-ics link-btn" data-name="${escapeHtml(ex.name)}">Add to calendar</button>
+        <a class="text-link" href="booking.html">Book a visit</a></td>
     </tr>`;
   }).join('');
     renderCalendar(exhibitions);
@@ -611,11 +616,40 @@ function setupArtworkExtras() {
       <button type="button" class="btn btn-secondary share-art" data-id="${art.id}">Share</button>
       <button type="button" class="btn btn-secondary compare-art" data-id="${art.id}">Compare</button>
       <button type="button" class="btn btn-secondary room-preview" data-id="${art.id}">Preview in room</button>
+      <button type="button" class="btn btn-secondary qr-art" data-id="${art.id}">QR label</button>
     </div>
+    ${renderArtworkTimeline(art)}
+    ${renderArtworkSizeVisualizer(art)}
+    <section class="review-panel artwork-notes">
+      <h2>My private notes</h2>
+      <label for="artworkNote">Notes saved only in this browser</label>
+      <textarea id="artworkNote" maxlength="1000" rows="4">${escapeHtml(getArtworkNote(art.id))}</textarea>
+      <button type="button" id="saveArtworkNote" class="btn btn-secondary">Save note</button>
+      <p id="artworkNoteStatus" class="form-status" aria-live="polite"></p>
+    </section>
     ${art.auctionEnd ? `<section class="auction-panel"><h2>Auction / offer</h2><p id="artCountdown" class="countdown"></p><form id="offerForm" class="inline-form"><label for="offerAmount">Your offer (KES)</label><input id="offerAmount" type="number" min="1" required><button class="btn" type="submit">Submit offer</button></form><p id="offerStatus" class="form-status"></p></section>` : ''}
     <section class="review-panel"><h2>Collector reviews</h2><div id="reviewList"></div><form id="reviewForm" class="review-form"><label for="reviewText">Write a review</label><textarea id="reviewText" required minlength="3" maxlength="500"></textarea><button type="submit" class="btn btn-secondary">Post review</button><p id="reviewStatus" class="form-status"></p></form></section>`);
 
   renderReviews(art.id);
+  document.getElementById('saveArtworkNote').addEventListener('click', () => {
+    const notes = readStoredObject('artisanArtworkNotes');
+    notes[String(art.id)] = document.getElementById('artworkNote').value.trim();
+    if (writeStoredObject('artisanArtworkNotes', notes)) {
+      document.getElementById('artworkNoteStatus').textContent = 'Note saved in this browser.';
+    } else {
+      document.getElementById('artworkNoteStatus').textContent = 'Could not save your note. Check browser storage settings.';
+    }
+  });
+  const scaleInput = document.getElementById('sizeScale');
+  if (scaleInput) {
+    scaleInput.addEventListener('input', () => {
+      const factor = Number(scaleInput.value);
+      const visual = document.querySelector('.size-artwork');
+      visual.style.width = `${Math.min(Number(scaleInput.dataset.width) * 2 * factor, 420)}px`;
+      visual.style.height = `${Math.min(Number(scaleInput.dataset.height) * 2 * factor, 300)}px`;
+      document.getElementById('sizeScaleOutput').textContent = `${factor.toFixed(1)}×`;
+    });
+  }
   document.getElementById('reviewForm').addEventListener('submit', event => {
     event.preventDefault();
     const text = document.getElementById('reviewText').value.trim();
@@ -670,27 +704,22 @@ function startCountdown(end) {
 function setupExhibitionReminders() {
   const body = document.getElementById('exhibitionBody');
   if (!body) return;
-  const reminders = readStoredList(REMINDERS_KEY);
-  getGalleryExhibitions().forEach(exhibition => {
-    const rowName = Array.from(body.querySelectorAll('tr')).find(row =>
-      row.textContent.includes(exhibition.name));
-    if (!rowName || rowName.querySelector('.exhibition-reminder')) return;
-    const actionCell = rowName.insertCell();
-    actionCell.innerHTML = `
-      <button type="button" class="exhibition-reminder link-btn" data-name="${escapeHtml(exhibition.name)}"
-        aria-pressed="${reminders.includes(exhibition.name)}">${reminders.includes(exhibition.name) ? 'Reminder set' : 'Remind me'}</button>
-      <a class="text-link" href="booking.html">Book a visit</a>`;
-  });
   document.addEventListener('click', event => {
     const reminder = event.target.closest('.exhibition-reminder');
-    if (!reminder) return;
-    const name = reminder.dataset.name;
-    let ids = readStoredList(REMINDERS_KEY);
-    const on = !ids.includes(name);
-    ids = on ? ids.concat(name) : ids.filter(item => item !== name);
-    writeStoredList(REMINDERS_KEY, ids);
-    reminder.setAttribute('aria-pressed', String(on));
-    reminder.textContent = on ? 'Reminder set' : 'Remind me';
+    if (reminder) {
+      const name = reminder.dataset.name;
+      let ids = readStoredList(REMINDERS_KEY);
+      const on = !ids.includes(name);
+      ids = on ? ids.concat(name) : ids.filter(item => item !== name);
+      writeStoredList(REMINDERS_KEY, ids);
+      reminder.setAttribute('aria-pressed', String(on));
+      reminder.textContent = on ? 'Reminder set' : 'Remind me';
+    }
+    const calendarButton = event.target.closest('.download-ics');
+    if (calendarButton) {
+      const exhibition = getGalleryExhibitions().find(item => item.name === calendarButton.dataset.name);
+      if (exhibition) addExhibitionCalendarFile(exhibition);
+    }
   });
 }
 
@@ -758,6 +787,14 @@ function setupEnhancedFeatures() {
   setupFollowButtons();
   setupArtworkExtras();
   setupExhibitionReminders();
+  setupRecentArtworks();
+  setupHomeShowcases();
+  setupStyleQuiz();
+  setupSlideshow();
+  setupCatalogPrinting();
+  setupFavouritesTools();
+  setupGalleryWallPlanner();
+  setupExhibitionExtras();
   setupAccessibilityTools();
   setupLiveChat();
   updateCompareBar();
@@ -775,6 +812,11 @@ function setupEnhancedFeatures() {
       const art = getGalleryArtworks().find(item => item.id === Number(preview.dataset.id));
       if (art) openRoomPreview(art);
     }
+    const qr = event.target.closest('.qr-art');
+    if (qr) {
+      const art = getGalleryArtworks().find(item => item.id === Number(qr.dataset.id));
+      if (art) openArtworkQrLabel(art);
+    }
   });
 
   document.addEventListener('click', event => {
@@ -791,4 +833,540 @@ function setupEnhancedFeatures() {
       if (modal) modal.classList.remove('open');
     }
   });
+}
+
+const RECENT_ART_KEY = 'artisanRecentlyViewed';
+const ARTWORK_NOTES_KEY = 'artisanArtworkNotes';
+const WALL_PLAN_KEY = 'artisanGalleryWallPlan';
+
+function readStoredObject(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || '{}');
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch (error) {
+    return {};
+  }
+}
+
+function writeStoredObject(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+function getArtworkNote(id) {
+  const notes = readStoredObject(ARTWORK_NOTES_KEY);
+  return typeof notes[String(id)] === 'string' ? notes[String(id)] : '';
+}
+
+function featureGallery(container, artworks) {
+  if (!container) return;
+  container._galleryArtworks = artworks;
+  currentList = artworks;
+  renderGallery(container, artworks);
+  if (container.dataset.galleryBound) return;
+  container.dataset.galleryBound = 'true';
+  container.addEventListener('click', event => {
+    const image = event.target.closest('img[data-index]');
+    if (!image) return;
+    currentList = container._galleryArtworks || [];
+    openLightbox(Number(image.dataset.index));
+  });
+  container.addEventListener('keydown', event => {
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('img[data-index]')) {
+      event.preventDefault();
+      currentList = container._galleryArtworks || [];
+      openLightbox(Number(event.target.dataset.index));
+    }
+  });
+}
+
+function setupRecentArtworks() {
+  const detail = document.getElementById('artworkDetail');
+  if (detail) {
+    const id = Number(new URLSearchParams(window.location.search).get('id'));
+    if (getGalleryArtworks().some(art => art.id === id)) {
+      const recent = readStoredList(RECENT_ART_KEY).map(Number).filter(value => value !== id);
+      recent.unshift(id);
+      writeStoredList(RECENT_ART_KEY, recent.slice(0, 8));
+    }
+  }
+
+  const main = document.querySelector('main.container');
+  if (!main || document.getElementById('featuredContainer') || document.getElementById('artworkDetail')) return;
+  const ids = readStoredList(RECENT_ART_KEY).map(Number);
+  const recent = ids.map(id => getGalleryArtworks().find(art => art.id === id)).filter(Boolean);
+  if (!recent.length) return;
+  const section = document.createElement('section');
+  section.innerHTML = '<h2 class="section-title">Recently viewed</h2><div class="grid-layout" id="recentArtworkGrid"></div>';
+  main.appendChild(section);
+  featureGallery(document.getElementById('recentArtworkGrid'), recent);
+}
+
+function setupHomeShowcases() {
+  const main = document.querySelector('main.container');
+  if (!main || !document.getElementById('featuredContainer')) return;
+
+  const artworks = getGalleryArtworks();
+  if (artworks.length) {
+    const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0).getTime()) / 86400000);
+    const daily = artworks[day % artworks.length];
+    const dailySection = document.createElement('section');
+    dailySection.className = 'daily-artwork';
+    dailySection.innerHTML = `<h2 class="section-title">Artwork of the day</h2><div class="grid-layout" id="dailyArtworkGrid"></div>`;
+    main.appendChild(dailySection);
+    featureGallery(document.getElementById('dailyArtworkGrid'), [daily]);
+  }
+
+  const trailSection = document.createElement('section');
+  trailSection.className = 'curated-trails';
+  trailSection.innerHTML = `
+    <h2 class="section-title">Curated art trails</h2>
+    <p>Explore a small selection arranged around a theme.</p>
+    <div class="trail-buttons">
+      <button type="button" class="btn btn-secondary" data-trail="colour">Colour stories</button>
+      <button type="button" class="btn btn-secondary" data-trail="quiet">Quiet and minimal</button>
+      <button type="button" class="btn btn-secondary" data-trail="kenyan">Contemporary Kenyan art</button>
+    </div>
+    <div class="grid-layout" id="trailArtworkGrid"></div>`;
+  main.appendChild(trailSection);
+  trailSection.addEventListener('click', event => {
+    const button = event.target.closest('[data-trail]');
+    if (!button) return;
+    const allWorks = getGalleryArtworks();
+    const trails = {
+      colour: allWorks.filter(art => ['Multicolour', 'Orange', 'Red'].includes(art.color)),
+      quiet: allWorks.filter(art => art.style === 'Minimalist' || /still|quiet/i.test(art.title)),
+      kenyan: allWorks.filter(art => getGalleryArtist(art.artistKey)?.location?.includes('Kenya'))
+    };
+    featureGallery(document.getElementById('trailArtworkGrid'), trails[button.dataset.trail] || []);
+  });
+}
+
+function setupStyleQuiz() {
+  const main = document.querySelector('main.container');
+  if (!main || !document.getElementById('featuredContainer')) return;
+  const section = document.createElement('section');
+  section.className = 'style-quiz';
+  section.innerHTML = `
+    <h2 class="section-title">Find your art style</h2>
+    <form id="artStyleQuiz" class="inline-form">
+      <label for="quizMood">What are you drawn to?</label>
+      <select id="quizMood">
+        <option value="colour">Bold colour</option>
+        <option value="calm">Calm, simple scenes</option>
+        <option value="modern">Modern forms</option>
+      </select>
+      <button class="btn btn-secondary" type="submit">Show my matches</button>
+    </form>
+    <div class="grid-layout" id="quizArtworkGrid"></div>`;
+  main.appendChild(section);
+  document.getElementById('artStyleQuiz').addEventListener('submit', event => {
+    event.preventDefault();
+    const mood = document.getElementById('quizMood').value;
+    const matches = getGalleryArtworks().filter(art => {
+      if (mood === 'colour') return ['Multicolour', 'Orange', 'Red'].includes(art.color);
+      if (mood === 'calm') return art.style === 'Minimalist' || /still|quiet/i.test(art.title);
+      return art.style === 'Modern' || /modern|perspective/i.test(art.title);
+    });
+    featureGallery(document.getElementById('quizArtworkGrid'), matches);
+  });
+}
+
+function setupSlideshow() {
+  const main = document.querySelector('main.container');
+  if (!main || !document.getElementById('featuredContainer')) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.id = 'startGallerySlideshow';
+  button.className = 'btn btn-secondary slideshow-start';
+  button.textContent = 'Start full-screen slideshow';
+  main.insertBefore(button, document.getElementById('featuredContainer').parentElement);
+
+  button.addEventListener('click', () => {
+    const works = getGalleryArtworks();
+    if (!works.length) return;
+    let index = 0;
+    let timer = null;
+    const overlay = document.createElement('div');
+    overlay.className = 'slideshow-overlay';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.innerHTML = `
+      <button type="button" class="slideshow-close" aria-label="Close slideshow">&times;</button>
+      <button type="button" class="slideshow-prev" aria-label="Previous artwork">&lsaquo;</button>
+      <figure><img alt=""><figcaption></figcaption></figure>
+      <button type="button" class="slideshow-next" aria-label="Next artwork">&rsaquo;</button>
+      <button type="button" class="slideshow-play">Pause</button>`;
+    document.body.appendChild(overlay);
+    const image = overlay.querySelector('img');
+    const caption = overlay.querySelector('figcaption');
+    const display = () => {
+      const art = works[index];
+      image.src = art.image.replace('w=500', 'w=1400');
+      image.alt = `${art.title} by ${getArtistName(art.artistKey)}`;
+      caption.textContent = `${art.title} — ${getArtistName(art.artistKey)}`;
+    };
+    const close = () => {
+      window.clearInterval(timer);
+      overlay.remove();
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    };
+    overlay.querySelector('.slideshow-close').addEventListener('click', close);
+    overlay.querySelector('.slideshow-prev').addEventListener('click', () => {
+      index = (index - 1 + works.length) % works.length;
+      display();
+    });
+    overlay.querySelector('.slideshow-next').addEventListener('click', () => {
+      index = (index + 1) % works.length;
+      display();
+    });
+    overlay.querySelector('.slideshow-play').addEventListener('click', event => {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+        event.currentTarget.textContent = 'Play';
+      } else {
+        timer = window.setInterval(() => {
+          index = (index + 1) % works.length;
+          display();
+        }, 5000);
+        event.currentTarget.textContent = 'Pause';
+      }
+    });
+    overlay.addEventListener('keydown', event => {
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowRight') overlay.querySelector('.slideshow-next').click();
+      if (event.key === 'ArrowLeft') overlay.querySelector('.slideshow-prev').click();
+    });
+    display();
+    timer = window.setInterval(() => {
+      index = (index + 1) % works.length;
+      display();
+    }, 5000);
+    overlay.querySelector('.slideshow-close').focus();
+    if (overlay.requestFullscreen) overlay.requestFullscreen().catch(() => {});
+  });
+}
+
+function setupCatalogPrinting() {
+  const button = document.getElementById('printCatalog');
+  if (!button) return;
+  button.addEventListener('click', () => {
+    let catalog = document.getElementById('printCatalogContent');
+    if (!catalog) {
+      catalog = document.createElement('section');
+      catalog.id = 'printCatalogContent';
+      catalog.className = 'print-catalog-content';
+      document.body.appendChild(catalog);
+    }
+    const works = Array.from(document.querySelectorAll('#artworkContainer .art-card')).map(card => {
+      const link = card.querySelector('h3 a');
+      const artistLink = card.querySelector('p a');
+      const image = card.querySelector('img');
+      return { title: link?.textContent || '', href: link?.getAttribute('href') || '#',
+        artist: artistLink?.textContent || '', image: image?.src || '' };
+    });
+    catalog.innerHTML = `<h1>Artisan Gallery — Collection</h1><div class="print-catalog-grid">${works.map(work => `
+      <article><img src="${escapeHtml(work.image)}" alt=""><h2><a href="${escapeHtml(work.href)}">${escapeHtml(work.title)}</a></h2>
+      <p>By ${escapeHtml(work.artist)}</p></article>`).join('')}</div>`;
+    document.body.classList.add('print-catalog-mode');
+    window.addEventListener('afterprint', () => document.body.classList.remove('print-catalog-mode'), { once: true });
+    window.print();
+  });
+}
+
+function setupFavouritesTools() {
+  const container = document.getElementById('favContainer');
+  if (!container) return;
+  const panel = document.createElement('section');
+  panel.className = 'favourites-tools';
+  panel.innerHTML = `
+    <button type="button" class="btn btn-secondary" id="exportFavourites">Export favourites</button>
+    <label class="btn btn-secondary import-favourites" for="importFavouritesFile">Import favourites</label>
+    <input id="importFavouritesFile" type="file" accept="application/json,.json" hidden>
+    <p class="form-status" id="favouritesFileStatus" aria-live="polite"></p>`;
+  container.before(panel);
+  document.getElementById('exportFavourites').addEventListener('click', () => {
+    const payload = JSON.stringify({ version: 1, artworkIds: getFavs() }, null, 2);
+    const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'artisan-gallery-favourites.json';
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  document.getElementById('importFavouritesFile').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    const status = document.getElementById('favouritesFileStatus');
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text());
+      const ids = Array.isArray(parsed) ? parsed : parsed.artworkIds;
+      if (!Array.isArray(ids) || !ids.every(id => Number.isInteger(Number(id)))) {
+        throw new Error('The file must contain an artworkIds list.');
+      }
+      const availableIds = new Set(getGalleryArtworks().map(art => art.id));
+      const validIds = Array.from(new Set(ids.map(Number))).filter(id => availableIds.has(id));
+      localStorage.setItem(currentFavouritesKey(), JSON.stringify(validIds));
+      renderFavourites();
+      status.textContent = `Imported ${validIds.length} favourite${validIds.length === 1 ? '' : 's'}.`;
+    } catch (error) {
+      status.textContent = `Could not import favourites: ${error.message}`;
+    } finally {
+      event.target.value = '';
+    }
+  });
+}
+
+function setupGalleryWallPlanner() {
+  const favs = document.getElementById('favContainer');
+  if (!favs) return;
+  const section = document.createElement('section');
+  section.className = 'wall-planner-section';
+  section.innerHTML = `
+    <h2 class="section-title">Gallery wall planner</h2>
+    <p>Choose an artwork to place on your wall. Drag artworks to arrange them; layout is saved in this browser.</p>
+    <div class="wall-planner-toolbar"><label for="wallArtSelect">Favourite artwork</label><select id="wallArtSelect"></select>
+      <button type="button" id="addWallArt" class="btn btn-secondary">Add to wall</button>
+      <button type="button" id="clearWallPlan" class="link-btn">Clear layout</button></div>
+    <div id="galleryWall" class="gallery-wall" aria-label="Draggable gallery wall layout"></div>`;
+  favs.after(section);
+  const select = document.getElementById('wallArtSelect');
+  const wall = document.getElementById('galleryWall');
+  const favoriteWorks = getGalleryArtworks().filter(art => getFavs().includes(art.id));
+  select.innerHTML = favoriteWorks.map(art => `<option value="${art.id}">${escapeHtml(art.title)}</option>`).join('');
+  const saved = readStoredObject(WALL_PLAN_KEY);
+  Object.keys(saved).forEach(id => addWallArtwork(wall, favoriteWorks, Number(id), saved[id]));
+  document.getElementById('addWallArt').addEventListener('click', () => {
+    const id = Number(select.value);
+    if (!id || wall.querySelector(`[data-wall-id="${id}"]`)) return;
+    addWallArtwork(wall, favoriteWorks, id, null);
+    saveWallPlan(wall);
+  });
+  document.getElementById('clearWallPlan').addEventListener('click', () => {
+    wall.replaceChildren();
+    writeStoredObject(WALL_PLAN_KEY, {});
+  });
+  wall.addEventListener('dragover', event => event.preventDefault());
+  wall.addEventListener('drop', event => {
+    event.preventDefault();
+    const id = Number(event.dataTransfer.getData('text/plain'));
+    if (!id) return;
+    const rect = wall.getBoundingClientRect();
+    const position = {
+      x: Math.max(0, event.clientX - rect.left - 70),
+      y: Math.max(0, event.clientY - rect.top - 50)
+    };
+    const existing = wall.querySelector(`[data-wall-id="${id}"]`);
+    if (existing) {
+      existing.style.left = `${position.x}px`;
+      existing.style.top = `${position.y}px`;
+    } else {
+      addWallArtwork(wall, favoriteWorks, id, position);
+    }
+    saveWallPlan(wall);
+  });
+  wall.addEventListener('pointerup', event => {
+    if (!event.target.closest('.wall-artwork')) return;
+    saveWallPlan(wall);
+  });
+}
+
+function addWallArtwork(wall, artworks, id, position) {
+  const art = artworks.find(item => item.id === id);
+  if (!art || wall.querySelector(`[data-wall-id="${id}"]`)) return;
+  const item = document.createElement('button');
+  item.type = 'button';
+  item.className = 'wall-artwork';
+  item.dataset.wallId = String(id);
+  item.draggable = true;
+  item.setAttribute('aria-label', `${art.title}, draggable`);
+  item.innerHTML = `<img src="${escapeHtml(art.image)}" alt=""><span>${escapeHtml(art.title)}</span>`;
+  const existing = wall.children.length;
+  item.style.left = `${position ? position.x : 30 + (existing % 4) * 145}px`;
+  item.style.top = `${position ? position.y : 30 + Math.floor(existing / 4) * 150}px`;
+  item.addEventListener('dragstart', event => {
+    event.dataTransfer.setData('text/plain', String(id));
+    item.classList.add('being-dragged');
+  });
+  item.addEventListener('dragend', () => {
+    item.classList.remove('being-dragged');
+    saveWallPlan(wall);
+  });
+  item.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse') return;
+    item.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const left = parseFloat(item.style.left);
+    const top = parseFloat(item.style.top);
+    const move = moveEvent => {
+      item.style.left = `${Math.max(0, left + moveEvent.clientX - startX)}px`;
+      item.style.top = `${Math.max(0, top + moveEvent.clientY - startY)}px`;
+    };
+    const done = () => {
+      item.removeEventListener('pointermove', move);
+      item.removeEventListener('pointerup', done);
+      saveWallPlan(wall);
+    };
+    item.addEventListener('pointermove', move);
+    item.addEventListener('pointerup', done, { once: true });
+  });
+  wall.appendChild(item);
+}
+
+function saveWallPlan(wall) {
+  const plan = {};
+  wall.querySelectorAll('.wall-artwork').forEach(item => {
+    plan[item.dataset.wallId] = {
+      x: Math.round(parseFloat(item.style.left) || 0),
+      y: Math.round(parseFloat(item.style.top) || 0)
+    };
+  });
+  writeStoredObject(WALL_PLAN_KEY, plan);
+}
+
+function setupExhibitionExtras() {
+  const body = document.getElementById('exhibitionBody');
+  if (!body) return;
+
+  const section = document.createElement('section');
+  section.className = 'exhibition-feedback';
+  section.innerHTML = `
+    <h2 class="section-title">Exhibition feedback</h2>
+    <p>Feedback is stored only in this browser and is not submitted to the gallery.</p>
+    <form id="exhibitionFeedbackForm" class="inline-form">
+      <label for="feedbackExhibition">Exhibition</label><select id="feedbackExhibition"></select>
+      <label for="feedbackRating">Rating</label><select id="feedbackRating">
+        <option value="5">5 — Excellent</option><option value="4">4 — Very good</option>
+        <option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs work</option>
+      </select>
+      <label for="feedbackText">Comment</label><input id="feedbackText" maxlength="300" placeholder="Optional comment">
+      <button type="submit" class="btn">Save feedback</button>
+    </form>
+    <p id="feedbackSummary" class="form-status" aria-live="polite"></p>`;
+  body.closest('.table-responsive').after(section);
+  const select = document.getElementById('feedbackExhibition');
+  select.innerHTML = getGalleryExhibitions().map(ex => `<option value="${escapeHtml(ex.name)}">${escapeHtml(ex.name)}</option>`).join('');
+  const refresh = () => {
+    const feedback = readStoredList('artisanExhibitionFeedback')
+      .filter(item => item.name === select.value);
+    const summary = document.getElementById('feedbackSummary');
+    if (!feedback.length) {
+      summary.textContent = 'No local ratings for this exhibition yet.';
+      return;
+    }
+    const average = feedback.reduce((sum, item) => sum + Number(item.rating), 0) / feedback.length;
+    summary.textContent = `This browser has ${feedback.length} rating${feedback.length === 1 ? '' : 's'}; average ${average.toFixed(1)} / 5.`;
+  };
+  select.addEventListener('change', refresh);
+  document.getElementById('exhibitionFeedbackForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const feedback = readStoredList('artisanExhibitionFeedback');
+    feedback.push({
+      name: select.value,
+      rating: Number(document.getElementById('feedbackRating').value),
+      comment: document.getElementById('feedbackText').value.trim(),
+      savedAt: new Date().toISOString()
+    });
+    if (!writeStoredList('artisanExhibitionFeedback', feedback)) {
+      document.getElementById('feedbackSummary').textContent = 'Could not save feedback. Check browser storage settings.';
+      return;
+    }
+    document.getElementById('feedbackText').value = '';
+    refresh();
+  });
+  refresh();
+}
+
+function addExhibitionCalendarFile(exhibition) {
+  const toDate = value => value.replace(/-/g, '');
+  const endDate = new Date(`${exhibition.end}T00:00:00`);
+  endDate.setDate(endDate.getDate() + 1);
+  const end = `${endDate.getFullYear()}${String(endDate.getMonth() + 1).padStart(2, '0')}${String(endDate.getDate()).padStart(2, '0')}`;
+  const escapeIcs = value => String(value).replace(/\\/g, '\\\\').replace(/,/g, '\\,').replace(/;/g, '\\;').replace(/\n/g, '\\n');
+  const content = [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Artisan Gallery//Exhibition//EN',
+    'BEGIN:VEVENT', `UID:${Date.now()}-${encodeURIComponent(exhibition.name)}@artisan-gallery`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')}`,
+    `DTSTART;VALUE=DATE:${toDate(exhibition.start)}`, `DTEND;VALUE=DATE:${end}`,
+    `SUMMARY:${escapeIcs(exhibition.name)}`, `LOCATION:${escapeIcs(exhibition.location)}`,
+    `DESCRIPTION:${escapeIcs(`Exhibition by ${getArtistName(exhibition.artistKey)}`)}`,
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+  const url = URL.createObjectURL(new Blob([content], { type: 'text/calendar;charset=utf-8' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${exhibition.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function renderArtworkTimeline(art) {
+  const exhibitions = getGalleryExhibitions().filter(ex => ex.name === art.title);
+  const entries = [
+    `<li><strong>Artist:</strong> ${escapeHtml(getArtistName(art.artistKey))}</li>`,
+    `<li><strong>Medium:</strong> ${escapeHtml(art.medium || 'Not specified')}</li>`
+  ];
+  exhibitions.forEach(ex => entries.push(
+    `<li><strong>Exhibition:</strong> ${escapeHtml(ex.location)}, ${shortDate(ex.start)} to ${shortDate(ex.end)}</li>`
+  ));
+  entries.push(`<li><strong>Current listing:</strong> ${art.available === false ? 'Unavailable' : 'Available'}</li>`);
+  return `<section class="provenance-timeline"><h2>Artwork history</h2>
+    <p>Timeline based on information currently listed by the gallery.</p><ol>${entries.join('')}</ol></section>`;
+}
+
+function renderArtworkSizeVisualizer(art) {
+  const dimensions = String(art.dimensions || '').match(/(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)/i);
+  if (!dimensions) return '';
+  const width = Number(dimensions[1]);
+  const height = Number(dimensions[2]);
+  return `<section class="size-visualizer">
+    <h2>Artwork size visualizer</h2>
+    <p>Actual dimensions: ${escapeHtml(`${width} x ${height} cm`)}. Adjust the display scale to visualize its proportions.</p>
+    <label for="sizeScale">Display scale <output id="sizeScaleOutput">1×</output></label>
+    <input id="sizeScale" type="range" min="0.5" max="2" step="0.1" value="1" data-width="${width}" data-height="${height}">
+    <div class="size-wall"><div class="size-artwork" style="--art-width:${Math.min(width * 2, 420)}px;--art-height:${Math.min(height * 2, 300)}px"
+      aria-label="Artwork scaled representation"></div></div></section>`;
+}
+
+function loadQrLibrary() {
+  if (window.QRCode) return Promise.resolve();
+  if (window.qrLibraryPromise) return window.qrLibraryPromise;
+  window.qrLibraryPromise = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    script.onload = () => window.QRCode ? resolve() : reject(new Error('QR generator did not initialize.'));
+    script.onerror = () => reject(new Error('Could not load the QR generator library.'));
+    document.head.appendChild(script);
+  });
+  return window.qrLibraryPromise;
+}
+
+async function openArtworkQrLabel(art) {
+  enhancedModal('Printable artwork QR label', `
+    <div class="qr-label"><div id="artworkQrCode" aria-label="Artwork page QR code"></div>
+    <h3>${escapeHtml(art.title)}</h3><p>${escapeHtml(getArtistName(art.artistKey))}</p>
+    <p id="qrStatus" class="form-status" aria-live="polite">Creating QR code in your browser…</p>
+    <button type="button" class="btn btn-secondary" id="printQrLabel">Print label</button>
+    </div>`);
+  try {
+    await loadQrLibrary();
+    const url = new URL(`artwork.html?id=${encodeURIComponent(art.id)}`, window.location.href).href;
+    new window.QRCode(document.getElementById('artworkQrCode'), {
+      text: url, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M
+    });
+    document.getElementById('qrStatus').textContent = 'QR code generated locally. The artwork URL is encoded in the code.';
+    document.getElementById('printQrLabel').addEventListener('click', () => {
+      document.body.classList.add('print-qr-mode');
+      window.addEventListener('afterprint', () => document.body.classList.remove('print-qr-mode'), { once: true });
+      window.print();
+    });
+  } catch (error) {
+    document.getElementById('qrStatus').textContent = `${error.message} This feature needs an internet connection to load the client-side QR library.`;
+  }
 }
