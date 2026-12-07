@@ -37,7 +37,11 @@ const ARTWORKS = [
     medium: 'Acrylic on canvas',
     description: 'A vibrant study of colour, gesture, and everyday inspiration.',
     price: 45000,
-    available: true
+    available: true,
+    style: 'Abstract',
+    color: 'Multicolour',
+    dimensions: '80 x 60 cm',
+    auctionEnd: '2027-01-15T18:00:00'
   },
   {
     id: 2,
@@ -48,7 +52,11 @@ const ARTWORKS = [
     medium: 'Mixed media on canvas',
     description: 'Layered forms celebrate contemporary African visual culture.',
     price: 62000,
-    available: true
+    available: true,
+    style: 'African contemporary',
+    color: 'Orange',
+    dimensions: '100 x 70 cm',
+    auctionEnd: '2027-01-22T18:00:00'
   },
   {
     id: 3,
@@ -59,7 +67,10 @@ const ARTWORKS = [
     medium: 'Oil on canvas',
     description: 'A quiet composition inviting a slower look.',
     price: 38000,
-    available: false
+    available: false,
+    style: 'Minimalist',
+    color: 'Blue',
+    dimensions: '70 x 50 cm'
   },
   {
     id: 4,
@@ -70,7 +81,11 @@ const ARTWORKS = [
     medium: 'Acrylic on canvas',
     description: 'A contemporary view of shape, rhythm, and city life.',
     price: 54000,
-    available: true
+    available: true,
+    style: 'Modern',
+    color: 'Red',
+    dimensions: '90 x 65 cm',
+    auctionEnd: '2027-02-01T18:00:00'
   }
 ];
 

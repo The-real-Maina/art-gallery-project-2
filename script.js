@@ -48,7 +48,12 @@ function renderGallery(container, list) {
       ${favButtonHtml(art)}
       <h3><a href="artwork.html?id=${art.id}">${escapeHtml(art.title)}</a></h3>
       <p>By <a href="artist-profile.html?artist=${encodeURIComponent(art.artistKey)}">${escapeHtml(artist)}</a></p>
-      <p>${escapeHtml(formatArtworkPrice(art.price))} · ${art.available === false ? 'Unavailable' : 'Available'}</p>`;
+      <p>${escapeHtml(formatArtworkPrice(art.price))} · ${art.available === false ? 'Unavailable' : 'Available'}</p>
+      <div class="card-actions">
+        <button type="button" class="card-action share-art" data-id="${art.id}" aria-label="Share ${escapeHtml(art.title)}">Share</button>
+        <button type="button" class="card-action compare-art" data-id="${art.id}" aria-label="Compare ${escapeHtml(art.title)}">Compare</button>
+        <button type="button" class="card-action room-preview" data-id="${art.id}" aria-label="Preview ${escapeHtml(art.title)} in a room">Preview</button>
+      </div>`;
     container.appendChild(card);
   });
 }
@@ -90,7 +95,9 @@ function showLightboxImage() {
   // Load a larger version of the image for the viewer
   img.src = art.image.replace('w=500', 'w=1400');
   img.alt = `${art.title} by ${artist}`;
-  document.getElementById('lightboxCaption').textContent = `${art.title}, by ${artist}`;
+  document.getElementById('lightboxCaption').innerHTML =
+    `<strong>${escapeHtml(art.title)}</strong>, by ${escapeHtml(artist)} · ` +
+    `${escapeHtml(formatArtworkPrice(art.price))} · ${escapeHtml(art.dimensions || art.medium || 'Artwork')}`;
 
   const multiple = currentList.length > 1;
   document.getElementById('lbPrev').style.display = multiple ? '' : 'none';
@@ -195,6 +202,9 @@ function setupArtistsPage() {
   const minPrice = document.getElementById('minPrice');
   const maxPrice = document.getElementById('maxPrice');
   const availability = document.getElementById('availabilityFilter');
+  const styleFilter = document.getElementById('styleFilter');
+  const colorFilter = document.getElementById('colorFilter');
+  const sizeFilter = document.getElementById('sizeFilter');
 
   // Build the artist dropdown from data.js
   getGalleryArtists().forEach(artist => {
@@ -227,6 +237,15 @@ function setupArtistsPage() {
       .filter(art => max === null || Number(art.price) <= max)
       .filter(art => availability.value === 'all' ||
         (availability.value === 'available' ? art.available !== false : art.available === false))
+      .filter(art => !styleFilter || styleFilter.value === 'all' || art.style === styleFilter.value)
+      .filter(art => !colorFilter || colorFilter.value === 'all' || art.color === colorFilter.value)
+      .filter(art => {
+        if (!sizeFilter || sizeFilter.value === 'all') return true;
+        const width = Number(String(art.dimensions || '').match(/\d+/)?.[0] || 0);
+        if (sizeFilter.value === 'small') return width > 0 && width < 60;
+        if (sizeFilter.value === 'medium') return width >= 60 && width < 90;
+        return width >= 90;
+      })
       .filter(art => {
         if (!query) return true;
         return `${art.title} ${getArtistName(art.artistKey)}`.toLowerCase().includes(query);
@@ -245,6 +264,9 @@ function setupArtistsPage() {
   minPrice.addEventListener('input', update);
   maxPrice.addEventListener('input', update);
   availability.addEventListener('change', update);
+  if (styleFilter) styleFilter.addEventListener('change', update);
+  if (colorFilter) colorFilter.addEventListener('change', update);
+  if (sizeFilter) sizeFilter.addEventListener('change', update);
 
   bindGalleryClicks(container);
   update();
