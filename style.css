@@ -1234,3 +1234,280 @@ td a { color: var(--primary); font-weight: 600; }
   .calendar-day { min-height: 72px; padding: 4px; }
   .calendar-event { font-size: 10px; }
 }
+
+/* RESPONSIVE LAYOUT REFINEMENTS */
+
+/* IMPROVED ARTWORK GRID */
+.grid-layout {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 260px), 1fr)
+  );
+}
+
+/* IMPROVED GALLERY TOOLBAR */
+.gallery-toolbar {
+  width: 100%;
+}
+
+.toolbar-field {
+  min-width: 0;
+}
+
+.toolbar-field input,
+.toolbar-field select {
+  max-width: 100%;
+}
+
+/* IMPROVED DASHBOARD CARDS */
+.stat-grid {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 200px), 1fr)
+  );
+}
+
+/* IMPROVED ARTIST ROSTER */
+.artist-roster {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 220px), 1fr)
+  );
+}
+
+/* TABLE RESPONSIVENESS */
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive table {
+  min-width: 550px;
+}
+
+/* IMPROVED MOBILE CALENDAR */
+@media (max-width: 600px) {
+
+  .calendar-grid {
+    gap: 2px;
+  }
+
+  .calendar-weekday {
+    font-size: 11px;
+    padding: 5px 2px;
+  }
+
+  .calendar-day {
+    min-height: 65px;
+    padding: 3px;
+    overflow: hidden;
+  }
+
+  .calendar-date {
+    font-size: 12px;
+  }
+
+  .calendar-event {
+    font-size: 9px;
+    padding: 2px;
+  }
+
+  .calendar-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .calendar-nav span {
+    min-width: 100%;
+    text-align: center;
+  }
+}
+
+/* IMPROVED MOBILE DASHBOARDS */
+@media (max-width: 768px) {
+
+  .container {
+    padding: 30px 4%;
+  }
+
+  .dashboard-layout {
+    gap: 18px;
+  }
+
+  .workspace-sidebar {
+    padding: 15px;
+  }
+
+  .workspace-sidebar nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-card strong {
+    font-size: 26px;
+  }
+
+  .auth-layout {
+    width: 100%;
+  }
+
+  .auth-card {
+    width: 100%;
+  }
+
+  .booking-item {
+    flex-wrap: wrap;
+  }
+
+  .gallery-toolbar {
+    align-items: stretch;
+  }
+
+  .toolbar-field {
+    flex: 1 1 100%;
+  }
+}
+
+/* SMALL PHONE IMPROVEMENTS */
+@media (max-width: 400px) {
+
+  .hero {
+    padding: 35px 15px;
+  }
+
+  .hero h1 {
+    font-size: 25px;
+  }
+
+  .hero p {
+    font-size: 15px;
+  }
+
+  .section-title {
+    font-size: 23px;
+  }
+
+  .workspace-sidebar nav {
+    grid-template-columns: 1fr;
+  }
+
+  .lb-nav {
+    width: 38px;
+    height: 38px;
+    font-size: 18px;
+  }
+
+  .close-btn {
+    font-size: 38px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+/* VISUAL CONSISTENCY IMPROVEMENTS */
+
+/* CONSISTENT BUTTON STYLING */
+.btn,
+.btn-secondary,
+.card-action {
+  font-family: inherit;
+  font-size: 15px;
+  border-radius: 6px;
+  transition: background-color 0.25s ease,
+              color 0.25s ease,
+              transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.btn {
+  letter-spacing: 0.2px;
+}
+
+.btn:hover {
+  box-shadow: 0 4px 12px rgba(37, 35, 31, 0.15);
+}
+
+/* CONSISTENT CARDS */
+.art-card,
+.info-card,
+.artist-roster-card,
+.artist-profile-card,
+.stat-card,
+.auth-card {
+  border-radius: 10px;
+  transition: box-shadow 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.art-card:hover,
+.info-card:hover,
+.artist-roster-card:hover {
+  box-shadow: 0 8px 22px rgba(37, 35, 31, 0.08);
+}
+
+/* CONSISTENT FORM CONTROLS */
+.form-group input,
+.form-group select,
+.form-group textarea,
+.toolbar-field input,
+.toolbar-field select {
+  border-radius: 6px;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus,
+.toolbar-field input:focus,
+.toolbar-field select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(164, 119, 69, 0.15);
+}
+
+/* CONSISTENT SECTION SPACING */
+.dashboard-section,
+.daily-artwork,
+.curated-trails,
+.style-quiz,
+.wall-planner-section {
+  margin-bottom: 45px;
+}
+
+/* IMPROVED HEADINGS */
+.section-heading h2,
+.dashboard-section h2 {
+  letter-spacing: 0.2px;
+}
+
+/* CONSISTENT IMAGE PRESENTATION */
+.art-card img,
+.detail-img {
+  border-radius: 8px;
+}
+
+/* IMPROVED LINKS */
+a {
+  transition: color 0.2s ease;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* CONSISTENT FOCUS INDICATORS */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+

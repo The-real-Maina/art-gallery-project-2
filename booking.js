@@ -20,10 +20,12 @@ const MAX_VISITORS_PER_SLOT = 30;
 const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 // ---------- storage (wrapped so the page still works if storage is blocked) ----------
+// Safely load saved bookings
 function loadBookings() {
   try {
-    return JSON.parse(localStorage.getItem(BOOKINGS_KEY)) || [];
-  } catch (e) {
+    const savedBookings = JSON.parse(localStorage.getItem(BOOKINGS_KEY));
+    return Array.isArray(savedBookings) ? savedBookings : [];
+  } catch (error) {
     return [];
   }
 }
