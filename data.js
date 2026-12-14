@@ -11,7 +11,14 @@ const ARTISTS = [
     medium: 'Contemporary painting',
     bio: 'Jane Doe explores colour, memory, and everyday life through expressive contemporary paintings.'
   },
-  {
+   {
+    key: 'Janny',
+    name: 'Janny Akinyi',
+    location: 'Nyeri, Kenya',
+    medium: 'Contemporary painting',
+    bio: 'Janny Akinyi creates colourful contemporary works inspired by Kenyan landscapes, culture, and everyday life.'
+  },
+   {
     key: 'John',
     name: 'John Smith',
     location: 'Mombasa, Kenya',
@@ -77,7 +84,22 @@ const ARTISTS = [
 ];
 
 const ARTWORKS = [
-  {
+   {
+    id: 101,
+    title: 'Nyeri Highlands in Colour',
+    artistKey: 'Janny',
+    image: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=500',
+    featured: true,
+    medium: 'Acrylic on canvas',
+    description: 'A vibrant contemporary painting inspired by the green hills and changing light of Nyeri.',
+    price: 38000,
+    available: true,
+    style: 'Contemporary',
+    color: 'Multicolour',
+    dimensions: '90 x 70 cm',
+    auctionEnd: '2027-02-15T18:00:00'
+  },
+   {
     id: 1,
     title: 'Colours of Expression',
     artistKey: 'Jane',
