@@ -245,6 +245,7 @@ function setupArtistsPage() {
         <p class="eyebrow">${escapeHtml(artist.location || 'ARTISAN GALLERY')}</p>
         <h2><a href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">${escapeHtml(artist.name)}</a></h2>
         <p>${escapeHtml(artist.bio || 'Explore selected works by this artist.')}</p>
+        <button type="button" class="btn btn-secondary follow-artist-button" data-follow-artist="${escapeHtml(artist.key)}" aria-pressed="false">Follow artist</button>
         <a class="text-link" href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">View artist profile</a>
       </article>`).join('');
   }

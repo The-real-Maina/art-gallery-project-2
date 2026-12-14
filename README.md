@@ -26,6 +26,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 - Recently viewed artworks, daily artwork, curated trails, and a client-side style quiz
 - QR artwork labels, dimension visualizer, artwork-history timeline, and printable collection catalogue
 - Calendar downloads for exhibitions, locally stored feedback and private artwork notes
+- Browser-local exhibition reviews, followed-artist lists with upcoming shows, and printable QR booking tickets with booking-desk reference lookup
 - Gallery-wall planner, favourites import/export, fullscreen slideshow, and medium filtering
 - Expanded artist roster featuring painting, photography, sculpture, ceramics, textiles, printmaking, ink, and digital illustration
 
@@ -48,7 +49,7 @@ A multi-page art gallery website built with HTML, CSS, and vanilla JavaScript. N
 ## Accounts and dashboards
 This project is a static front-end class demo. Role choices, accounts, salted PBKDF2 password hashes, the active session, catalog edits, exhibitions, bookings and their check-in/cancellation status, guided tours, favourites, artist submissions, and artwork inquiries are stored in the current browser only. The app applies a role-permission matrix to dashboard access and role-specific actions, but anyone can choose a role or edit browser storage; this demonstrates RBAC and is not secure authorization. Booking capacity is limited to 30 visitors per hourly slot in this demo. Inquiries do not send email, sales do not take payment, and there is no email verification or account recovery. Use test data and made-up passwords only. A server/backend and payment provider would be required for real accounts, permissions, shared data, communications, or purchases.
 
-The additional visitor features are frontend-only and use browser APIs, generated downloads, and `localStorage`; ratings, notes, wall layouts, and favourites do not sync to the gallery. QR labels load the QRCode.js browser library from cdnjs when requested; the artwork link is encoded locally in the browser.
+The additional visitor features are frontend-only and use browser APIs, generated downloads, and `localStorage`; ratings, reviews, notes, followed artists, wall layouts, and favourites do not sync to the gallery. QR artwork labels and booking tickets load the QRCode.js browser library from cdnjs when requested; booking tickets encode only the booking reference, which the booking desk checks against bookings saved in that browser.
 
 New starter artworks are added once to existing browser-saved catalogues without replacing their existing edits. Artist profiles and artwork metadata are defined in `data.js`.
 

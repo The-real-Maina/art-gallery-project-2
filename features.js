@@ -586,21 +586,63 @@ function setupRecommendations() {
 
 function setupFollowButtons() {
   const profile = document.getElementById('artistProfile');
-  if (!profile) return;
-  const key = new URLSearchParams(window.location.search).get('artist');
-  if (!key) return;
-  const followed = readStoredList(FOLLOW_KEY).includes(key);
-  const heading = profile.querySelector('.artist-profile-card');
-  if (!heading) return;
-  heading.insertAdjacentHTML('beforeend', `<button type="button" id="followArtist" class="btn btn-secondary" aria-pressed="${followed}">${followed ? 'Following' : 'Follow artist'}</button>`);
-  document.getElementById('followArtist').addEventListener('click', event => {
-    let ids = readStoredList(FOLLOW_KEY);
-    const on = !ids.includes(key);
-    ids = on ? ids.concat(key) : ids.filter(item => item !== key);
-    writeStoredList(FOLLOW_KEY, ids);
-    event.target.setAttribute('aria-pressed', String(on));
-    event.target.textContent = on ? 'Following' : 'Follow artist';
+  const roster = document.getElementById('artistRoster');
+  let followedPanel = null;
+  if (roster) {
+    followedPanel = document.createElement('section');
+    followedPanel.className = 'followed-artists-panel';
+    followedPanel.setAttribute('aria-live', 'polite');
+    roster.before(followedPanel);
+  }
+
+  if (profile) {
+    const key = new URLSearchParams(window.location.search).get('artist');
+    const heading = profile.querySelector('.artist-profile-card');
+    if (key && heading) {
+      heading.insertAdjacentHTML('beforeend', `<button type="button" class="btn btn-secondary follow-artist-button" data-follow-artist="${escapeHtml(key)}" aria-pressed="false">Follow artist</button>`);
+    }
+  }
+
+  function renderFollowedArtists() {
+    const validKeys = new Set(getGalleryArtists().map(artist => artist.key));
+    const followed = readStoredList(FOLLOW_KEY).filter(key => validKeys.has(key));
+    document.querySelectorAll('.follow-artist-button').forEach(button => {
+      const on = followed.includes(button.dataset.followArtist);
+      button.setAttribute('aria-pressed', String(on));
+      button.textContent = on ? 'Following' : 'Follow artist';
+    });
+    if (!followedPanel) return;
+    const artists = getGalleryArtists().filter(artist => followed.includes(artist.key));
+    followedPanel.innerHTML = `<h2>Artists you follow</h2>${artists.length
+      ? `<ul class="followed-artist-list">${artists.map(artist => {
+        const shows = getGalleryExhibitions()
+          .filter(exhibition => exhibition.artistKey === artist.key && exhibition.end >= todayString())
+          .sort((a, b) => a.start.localeCompare(b.start));
+        return `<li>
+          <div><a href="artist-profile.html?artist=${encodeURIComponent(artist.key)}">${escapeHtml(artist.name)}</a>
+            ${shows.length ? `<ul>${shows.map(show => `<li>${escapeHtml(show.name)} — ${escapeHtml(shortDate(show.start))} to ${escapeHtml(shortDate(show.end))}, ${escapeHtml(show.location)}</li>`).join('')}</ul>` : '<p>No upcoming exhibitions listed.</p>'}
+          </div>
+          <button type="button" class="link-btn" data-follow-artist="${escapeHtml(artist.key)}">Unfollow</button>
+        </li>`;
+      }).join('')}</ul>`
+      : '<p>No followed artists yet. Follow an artist to keep their upcoming exhibitions here.</p>'}`;
+  }
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-follow-artist]');
+    if (!button) return;
+    const key = button.dataset.followArtist;
+    const followed = readStoredList(FOLLOW_KEY);
+    const updated = followed.includes(key)
+      ? followed.filter(item => item !== key)
+      : followed.concat(key);
+    if (!writeStoredList(FOLLOW_KEY, updated)) {
+      button.textContent = 'Could not save follow';
+      return;
+    }
+    renderFollowedArtists();
   });
+  renderFollowedArtists();
 }
 
 function setupArtworkExtras() {
@@ -1237,18 +1279,19 @@ function setupExhibitionExtras() {
   const section = document.createElement('section');
   section.className = 'exhibition-feedback';
   section.innerHTML = `
-    <h2 class="section-title">Exhibition feedback</h2>
-    <p>Feedback is stored only in this browser and is not submitted to the gallery.</p>
+    <h2 class="section-title">Exhibition reviews</h2>
+    <p>Reviews are stored only in this browser and are not submitted to the gallery.</p>
     <form id="exhibitionFeedbackForm" class="inline-form">
       <label for="feedbackExhibition">Exhibition</label><select id="feedbackExhibition"></select>
       <label for="feedbackRating">Rating</label><select id="feedbackRating">
         <option value="5">5 — Excellent</option><option value="4">4 — Very good</option>
         <option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs work</option>
       </select>
-      <label for="feedbackText">Comment</label><input id="feedbackText" maxlength="300" placeholder="Optional comment">
-      <button type="submit" class="btn">Save feedback</button>
+      <label for="feedbackText">Review</label><textarea id="feedbackText" rows="3" maxlength="300" placeholder="Share your experience (optional)"></textarea>
+      <button type="submit" class="btn">Post review</button>
     </form>
-    <p id="feedbackSummary" class="form-status" aria-live="polite"></p>`;
+    <p id="feedbackSummary" class="form-status" aria-live="polite"></p>
+    <div id="feedbackReviews" class="exhibition-review-list" aria-live="polite"></div>`;
   body.closest('.table-responsive').after(section);
   const select = document.getElementById('feedbackExhibition');
   select.innerHTML = getGalleryExhibitions().map(ex => `<option value="${escapeHtml(ex.name)}">${escapeHtml(ex.name)}</option>`).join('');
@@ -1257,24 +1300,31 @@ function setupExhibitionExtras() {
       .filter(item => item.name === select.value);
     const summary = document.getElementById('feedbackSummary');
     if (!feedback.length) {
-      summary.textContent = 'No local ratings for this exhibition yet.';
+      summary.textContent = 'No local reviews for this exhibition yet.';
+      document.getElementById('feedbackReviews').innerHTML = '<p>No reviews yet.</p>';
       return;
     }
     const average = feedback.reduce((sum, item) => sum + Number(item.rating), 0) / feedback.length;
-    summary.textContent = `This browser has ${feedback.length} rating${feedback.length === 1 ? '' : 's'}; average ${average.toFixed(1)} / 5.`;
+    summary.textContent = `This browser has ${feedback.length} review${feedback.length === 1 ? '' : 's'}; average ${average.toFixed(1)} / 5.`;
+    document.getElementById('feedbackReviews').innerHTML = feedback.slice()
+      .sort((a, b) => String(b.savedAt || '').localeCompare(String(a.savedAt || '')))
+      .map(item =>
+        `<article class="exhibition-review"><strong>${Number(item.rating)} / 5</strong>
+        ${item.comment ? `<p>${escapeHtml(item.comment)}</p>` : '<p>Rating only</p>'}</article>`
+      ).join('');
   };
   select.addEventListener('change', refresh);
   document.getElementById('exhibitionFeedbackForm').addEventListener('submit', event => {
     event.preventDefault();
     const feedback = readStoredList('artisanExhibitionFeedback');
-    feedback.push({
+    feedback.unshift({
       name: select.value,
       rating: Number(document.getElementById('feedbackRating').value),
       comment: document.getElementById('feedbackText').value.trim(),
       savedAt: new Date().toISOString()
     });
     if (!writeStoredList('artisanExhibitionFeedback', feedback)) {
-      document.getElementById('feedbackSummary').textContent = 'Could not save feedback. Check browser storage settings.';
+      document.getElementById('feedbackSummary').textContent = 'Could not save your review. Check browser storage settings.';
       return;
     }
     document.getElementById('feedbackText').value = '';
@@ -1345,6 +1395,36 @@ function loadQrLibrary() {
     document.head.appendChild(script);
   });
   return window.qrLibraryPromise;
+}
+
+async function openBookingTicket(booking) {
+  if (!booking || !booking.ref) return;
+  enhancedModal('Printable visit ticket', `
+    <div class="qr-label booking-ticket">
+      <h3>Artisan Gallery visit</h3>
+      <div id="bookingTicketQr" aria-label="Booking reference QR code"></div>
+      <p><strong>${escapeHtml(booking.ref)}</strong></p>
+      <p>${escapeHtml(formatDate(booking.date))} at ${escapeHtml(booking.time)}</p>
+      <p>${Number(booking.visitors)} visitor${Number(booking.visitors) === 1 ? '' : 's'} · ${escapeHtml(booking.type)}</p>
+      <p id="bookingTicketStatus" class="form-status" aria-live="polite">Creating your QR ticket…</p>
+      <button type="button" class="btn btn-secondary" id="printBookingTicket">Print ticket</button>
+    </div>`);
+  try {
+    await loadQrLibrary();
+    new window.QRCode(document.getElementById('bookingTicketQr'), {
+      text: String(booking.ref), width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M
+    });
+    document.getElementById('bookingTicketStatus').textContent =
+      'QR ticket ready. The code contains only your booking reference.';
+    document.getElementById('printBookingTicket').addEventListener('click', () => {
+      document.body.classList.add('print-qr-mode');
+      window.addEventListener('afterprint', () => document.body.classList.remove('print-qr-mode'), { once: true });
+      window.print();
+    });
+  } catch (error) {
+    document.getElementById('bookingTicketStatus').textContent =
+      `${error.message} This feature needs an internet connection to load the client-side QR library.`;
+  }
 }
 
 async function openArtworkQrLabel(art) {

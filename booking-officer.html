@@ -38,6 +38,12 @@
     </section>
     <section class="dashboard-section" id="bookingManagementSection">
       <div class="section-heading"><div><p class="eyebrow">VISITOR SERVICES</p><h2>Local booking list</h2></div></div>
+      <form id="ticketLookupForm" class="inline-form">
+        <label for="ticketLookup">Scan a ticket or enter its reference</label>
+        <input id="ticketLookup" type="text" autocomplete="off" placeholder="ART-ABCDE" aria-describedby="ticketLookupHelp">
+        <button type="submit" class="btn btn-secondary">Find booking</button>
+        <small id="ticketLookupHelp">A QR scanner that types into this field can scan the ticket. References are checked against bookings saved in this browser.</small>
+      </form>
       <div class="table-responsive"><table><thead><tr><th>Visitor</th><th>Email</th><th>Date</th><th>Time</th><th>Visitors</th><th>Visit type</th><th>Reference</th><th>Status</th><th>Actions</th></tr></thead><tbody id="officerBookings"></tbody></table></div>
       <p class="empty-state" id="officerBookingsEmpty" hidden>No bookings are saved on this device.</p>
       <p class="form-status" id="officerBookingStatus" aria-live="polite"></p>
