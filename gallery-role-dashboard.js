@@ -374,7 +374,7 @@ function renderBookingOfficerDashboard() {
       <td>${escapeHtml(booking.time || '—')}</td>
       <td>${Number(booking.visitors) || 0}</td>
       <td>${escapeHtml(booking.type || 'General visit')}</td>
-      <td>${escapeHtml(booking.ref || '—')}</td>
+      <td data-booking-ref="${escapeHtml(booking.ref || '')}">${escapeHtml(booking.ref || '—')}</td>
       <td>${escapeHtml(status)}</td>
       <td>${actions}</td>
     </tr>`;
@@ -383,6 +383,31 @@ function renderBookingOfficerDashboard() {
 
 function setupBookingOfficerWorkspace() {
   const table = document.getElementById('officerBookings');
+  document.getElementById('ticketLookupForm').addEventListener('submit', event => {
+    event.preventDefault();
+    const ref = document.getElementById('ticketLookup').value.trim().toUpperCase();
+    const status = document.getElementById('officerBookingStatus');
+    table.querySelectorAll('.ticket-match').forEach(row => row.classList.remove('ticket-match'));
+    if (!ref) {
+      status.textContent = 'Scan a ticket or enter a booking reference.';
+      return;
+    }
+    const row = Array.from(table.querySelectorAll('tr')).find(item =>
+      item.querySelector('[data-booking-ref]')?.dataset.bookingRef.toUpperCase() === ref
+    );
+    if (!row) {
+      status.textContent = `No booking found for ${ref} on this browser.`;
+      return;
+    }
+    row.classList.add('ticket-match');
+    row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const bookingStatus = row.children[7].textContent;
+    status.textContent = bookingStatus === 'Cancelled'
+      ? `Booking ${ref} was cancelled.`
+      : bookingStatus === 'Checked in'
+        ? `Booking ${ref} is already checked in.`
+        : `Booking ${ref} found. Confirm the visit date, then use Check in on this row.`;
+  });
   table.addEventListener('click', event => {
     const checkInButton = event.target.closest('[data-check-in]');
     const cancelButton = event.target.closest('[data-cancel-booking]');

@@ -174,6 +174,7 @@ function showConfirmation(b) {
       <dt>Email</dt><dd>${escapeHtml(b.email)}</dd>
       ${b.notes ? `<dt>Notes</dt><dd>${escapeHtml(b.notes)}</dd>` : ''}
     </dl>
+    <button type="button" class="btn btn-secondary" data-ticket-ref="${escapeHtml(b.ref)}">View QR ticket</button>
     <button type="button" class="btn" id="newBooking">Make another booking</button>`;
   box.hidden = false;
   document.getElementById('bookingForm').hidden = true;
@@ -184,6 +185,10 @@ function showConfirmation(b) {
     document.getElementById('bookingForm').hidden = false;
     buildTimeOptions();
     document.getElementById('bName').focus();
+  });
+
+  box.querySelector('[data-ticket-ref]').addEventListener('click', () => {
+    if (typeof openBookingTicket === 'function') openBookingTicket(b);
   });
 }
 
@@ -210,7 +215,10 @@ function renderBookings() {
         <span>${booking.visitors} visitor${booking.visitors === 1 ? '' : 's'}, ${escapeHtml(booking.type)}. Ref ${escapeHtml(booking.ref)}</span>
         <span>Status: ${escapeHtml(status)}</span>
       </div>
-      ${cancelAction}
+      <div class="booking-actions">
+        ${status !== 'Cancelled' ? `<button type="button" class="link-btn" data-ticket-ref="${escapeHtml(booking.ref)}">View ticket</button>` : ''}
+        ${cancelAction}
+      </div>
     </li>`;
   }).join('');
 }
@@ -279,6 +287,12 @@ function setupBooking() {
   });
 
   document.getElementById('bookingList').addEventListener('click', e => {
+    const ticketButton = e.target.closest('button[data-ticket-ref]');
+    if (ticketButton) {
+      const booking = loadBookings().find(item => item.ref === ticketButton.dataset.ticketRef);
+      if (booking && typeof openBookingTicket === 'function') openBookingTicket(booking);
+      return;
+    }
     const btn = e.target.closest('button[data-ref]');
     if (!btn) return;
     if (!window.confirm('Cancel this visit reservation?')) return;
